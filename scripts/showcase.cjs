@@ -25,6 +25,8 @@ async function check(browser,width,height) {
   await p.evaluate(()=>document.fonts.ready)
   const overflow=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
   assert.equal(overflow,0,'overflow at '+width)
+  const gap=await p.locator('.outro').evaluate(el=>document.documentElement.scrollHeight-(el.getBoundingClientRect().bottom+scrollY))
+  assert(Math.abs(gap)<=1,'The animated outro must reach the end of the page at '+width)
   await p.waitForFunction(()=>document.querySelector('.player video').readyState>=1)
   if(!verify && width===1440) {
     await shot('产品介绍页-桌面')
