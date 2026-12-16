@@ -1,0 +1,64 @@
+/* Put .apparatus.pulse in a container with container-type:inline-size.
+   The same housing also fits the portfolio's .gallery and .works-wall. */
+.apparatus.pulse {
+  position:relative; display:block; width:87cqw; aspect-ratio:87/61;
+  pointer-events:none; color:#d1cdc1;
+  filter:drop-shadow(.4cqw 1.3cqw .75cqw #35230b33) drop-shadow(1.1cqw 2.3cqw 2.1cqw #2f291e30);
+}
+.apparatus.pulse .housing {
+  position:absolute; display:block; inset:0 0 3.3cqw;
+  border-radius:3.1cqw;
+  background:
+    linear-gradient(110deg,#fffcf816 0%,transparent 32%,#0d0c0b26 84%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.21' d='M0 0h150v150H0z'/%3E%3C/svg%3E") 0 0 / 22cqw,
+    linear-gradient(#45443f,#2b2a27 83%,#363531 85%,#2d2c2a);
+  background-blend-mode:normal,overlay,normal;
+  box-shadow:inset 0 0 0 .16cqw #38352f,inset .24cqw .32cqw .26cqw #ffffff6e,
+    inset -.14cqw -.32cqw .32cqw #07070480,0 .58cqw .13cqw #25241f,0 .78cqw .4cqw #0007;
+}
+.apparatus.pulse .work-screen {
+  display:block; position:absolute; inset:3.1cqw 3.5cqw auto;
+  height:45cqw; background:#090909; overflow:hidden; border-radius:1.3cqw;
+  box-shadow:0 0 0 .56cqw #10100f,0 -.21cqw .28cqw .66cqw #000d,
+     0 .22cqw .16cqw .77cqw #fff3,0 0 0 1.05cqw #1c1c19;
+}
+.apparatus.pulse .work-screen img,.apparatus.pulse .work-screen video {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0;
+}
+.apparatus.pulse .work-screen .showing { opacity:1 }
+.apparatus.pulse .work-screen:after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  box-shadow:inset 0 .65cqw .9cqw #0006,inset .45cqw 0 .6cqw #0002;
+  background:linear-gradient(125deg,#fff1,transparent 28%,transparent 79%,#fff1 80%,#fff0 87%);
+}
+.apparatus.pulse .engraving {
+  display:block; position:absolute; left:4.1cqw; bottom:3.05cqw;
+  font:600 1.55cqw/1.1 ui-monospace,monospace; letter-spacing:.1em; color:#dbd9cf;
+  text-shadow:0 .15cqw #111;
+}
+.apparatus.pulse .vents {
+  display:block; position:absolute; width:25cqw; height:2.9cqw; left:31cqw; bottom:2.5cqw;
+  background:repeating-linear-gradient(90deg,#171614 0 .37cqw,#090807 .37cqw .5cqw,#ffffff27 .55cqw .71cqw,transparent .72cqw 1.44cqw);
+  border-radius:.3cqw;
+}
+.apparatus.pulse .indicator {
+  position:absolute; display:block; right:17.6cqw; bottom:3.12cqw; width:2.85cqw; height:1.52cqw; border-radius:.25cqw;
+  background:linear-gradient(#fc882f 14%,#ffc076 44%,#ff730d 55%,#dc5411 100%);
+  box-shadow:0 0 0 .35cqw #161310,0 .21cqw .12cqw .4cqw #fff3,0 0 2.4cqw .25cqw #ff680882;
+}
+.apparatus.pulse .housing:before,.apparatus.pulse .housing:after {
+  content:""; position:absolute; bottom:1.75cqw; right:3.8cqw; height:4.3cqw; width:4.3cqw;
+  border-radius:50%;
+  background:
+    linear-gradient(90deg,transparent 45%,#161612 46% 54%,transparent 55%) center top / 100% 34% no-repeat,
+    radial-gradient(circle,#e5decb59 0 58%,transparent 60%),
+    conic-gradient(#e8e6da,#aaa697 18%,#efecdf 30%,#959284,#ceccb9 58%,#918f86 78%,#e8e6da);
+  box-shadow:inset 0 0 0 .13cqw #fff5,0 0 .06cqw .31cqw #181713,0 .13cqw .14cqw .5cqw #484640,.3cqw .4cqw .43cqw .27cqw #0009;
+  transform:rotate(28deg);
+}
+.apparatus.pulse .housing:before { right:10.3cqw; transform:rotate(-40deg) }
+.apparatus.pulse .foot {
+  display:block; position:absolute; z-index:-1; left:9%; bottom:0; width:82%; height:4cqw;
+  border-radius:.5cqw .5cqw 1cqw 1cqw; background:linear-gradient(#0c0c0b 35%,#302f29 70%,#1f1e19 88%);
+  box-shadow:0 .4cqw .3cqw #37291366,0 .6cqw .9cqw #2c200c4d;
+}
