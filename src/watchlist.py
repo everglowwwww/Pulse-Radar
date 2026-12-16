@@ -6,6 +6,7 @@ PulseRadar — 自选股盯梢模块 (Watchlist Guard)
 
 import json
 import logging
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -20,19 +21,34 @@ class WatchlistManager:
     def __init__(self, config_path: str):
         self.config_path = Path(config_path)
         self._config: dict = {}
-        self._load_config()
+        self.reload()
     
-    def _load_config(self):
+    def reload(self):
         """加载配置文件。"""
         if self.config_path.exists():
             with open(self.config_path, "r", encoding="utf-8") as f:
                 self._config = json.load(f)
+        else:
+            self._config = {}
     
     def _save_config(self):
         """保存配置文件。"""
-        with open(self.config_path, "w", encoding="utf-8") as f:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.config_path.parent,
+                                         delete=False) as f:
             json.dump(self._config, f, ensure_ascii=False, indent=2)
             f.write("\n")
+        Path(f.name).replace(self.config_path)
+
+    def set_rules(self, code: str, name: str, rules: dict):
+        """保存 Web 表单的四项自选规则，保留其他配置和个股字段。"""
+        watchlist = self._config.setdefault("watchlist", {"enabled": True})
+        stock = self.get_stock_config(code)
+        if stock is None:
+            stock = {"code": code, "name": name}
+            watchlist.setdefault("stocks", []).append(stock)
+            watchlist["enabled"] = True
+        stock.update(rules)
+        self._save_config()
     
     @property
     def watchlist_config(self) -> dict:
@@ -175,18 +191,20 @@ class WatchlistGuard:
             stock_code = row.get("代码", "")
             stock_data = row.to_dict()
             
-            # 1. 信号检测（与全市场相同的检测逻辑）
+            custom = self._check_price_alerts(stock_code, stock_data)
+            # 主动设置的阈值独立于综合评分，同类事件优先显示具体阈值。
             signals = self.signal_detector.detect_all(row)
             if signals:
                 score = score_signals(signals, stock_data)
                 if score >= push_threshold:
                     record = merge_signals(signals, stock_data, score)
                     record["is_watchlist"] = True
-                    triggered.append(record)
-            
-            # 2. 价位提醒
-            price_alerts = self._check_price_alerts(stock_code, stock_data)
-            triggered.extend(price_alerts)
+                    record["threshold"] = push_threshold
+                    if not any(c["signal_type"] == record["signal_type"] for c in custom):
+                        custom.append(record)
+            for signal in custom:
+                signal["quote_time"] = stock_data.get("行情时间")
+            triggered.extend(custom)
         
         return triggered
     
@@ -206,12 +224,13 @@ class WatchlistGuard:
         
         # 目标价提醒
         target_price = stock_config.get("target_price")
-        if target_price and current_price >= target_price and "target_reached" not in triggered_set:
-            triggered_set.add("target_reached")
+        if target_price and current_price >= target_price and f"target:{target_price}" not in triggered_set:
+            triggered_set.add(f"target:{target_price}")
             alerts.append({
                 "stock_code": code,
                 "stock_name": stock_name,
                 "signal_type": "目标价到达",
+                "condition": f"价格 ≥ {target_price:.2f} 元",
                 "score": 90,
                 "price": current_price,
                 "change_pct": stock_data.get("涨跌幅", 0),
@@ -224,12 +243,13 @@ class WatchlistGuard:
         
         # 止损预警
         stop_loss = stock_config.get("stop_loss")
-        if stop_loss and current_price <= stop_loss and "stop_loss_hit" not in triggered_set:
-            triggered_set.add("stop_loss_hit")
+        if stop_loss and current_price <= stop_loss and f"stop:{stop_loss}" not in triggered_set:
+            triggered_set.add(f"stop:{stop_loss}")
             alerts.append({
                 "stock_code": code,
                 "stock_name": stock_name,
                 "signal_type": "止损预警",
+                "condition": f"价格 ≤ {stop_loss:.2f} 元",
                 "score": 95,
                 "price": current_price,
                 "change_pct": stock_data.get("涨跌幅", 0),
@@ -240,6 +260,24 @@ class WatchlistGuard:
                 "is_watchlist": True,
             })
         
+        for key, metric, label, unit in [
+            ("volume_ratio", "量比", "量比突变", " 倍"),
+            ("five_min_gain", "5分钟涨跌", "涨速异动", "%"),
+        ]:
+            limit = stock_config.get(key)
+            value = stock_data.get(metric, 0)
+            stamp = f"{key}:{limit}"
+            if limit and value >= limit and stamp not in triggered_set:
+                triggered_set.add(stamp)
+                alerts.append({
+                    "stock_code": code, "stock_name": stock_name, "price": current_price,
+                    "change_pct": stock_data.get("涨跌幅", 0),
+                    "volume_ratio": stock_data.get("量比", 0), "score": 0,
+                    "signal_type": label, "condition": f"{metric} ≥ {limit:.2f}{unit}",
+                    "reasons": [f"{metric} {value:.2f}{unit}，达到设定值 {limit:.2f}{unit}"],
+                    "timestamp": datetime.now().isoformat(), "is_watchlist": True,
+                    "notified": False,
+                })
         return alerts
     
     def generate_midday_summary(self, market_df: pd.DataFrame) -> dict | None:

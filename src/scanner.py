@@ -6,20 +6,18 @@ PulseRadar — 自选股行情播报引擎
 
 import json
 import os
-import sys
 import time
 import signal as os_signal
 import logging
-import re as _re
 import random
 from datetime import datetime
 from pathlib import Path
 
-import requests as _requests
+from requests import RequestException
 import pandas as pd
 
 from .signals import SignalDetector
-from .scoring import score_signals, merge_signals
+from . import quotes
 from .notifier import notify_signal, send_desktop_notification
 from .logger import SignalLogger
 from .watchlist import WatchlistManager, WatchlistGuard
@@ -27,16 +25,6 @@ from .watchlist_report import generate_watchlist_report, push_watchlist_report
 from .holidays import is_trading_day
 
 logger = logging.getLogger(__name__)
-
-# 随机 User-Agent 池
-_USER_AGENTS = [
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:126.0) Gecko/20100101 Firefox/126.0",
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-]
-
 
 class PulseRadarScanner:
     """PulseRadar 自选股行情播报引擎。"""
@@ -160,128 +148,33 @@ class PulseRadarScanner:
 
     # ─── 数据拉取：仅自选股 ───
 
-    def _get_watchlist_tencent_codes(self) -> list[str]:
-        """将自选股代码转为腾讯 API 格式（sh/sz 前缀）。"""
-        codes = []
-        for stock in self.watchlist_mgr.stocks:
-            code = stock["code"]
-            if code.startswith("6") or code.startswith("9") or code.startswith("68"):
-                codes.append(f"sh{code}")
-            else:
-                codes.append(f"sz{code}")
-        return codes
-
     def _fetch_watchlist_data(self) -> pd.DataFrame | None:
-        """
-        使用腾讯财经 API 仅拉取自选股实时行情。
-        自选股数量少（通常 <20 只），单次请求即可完成，对 API 压力极小。
-        """
-        codes = self._get_watchlist_tencent_codes()
-        if not codes:
-            logger.debug("自选股列表为空，跳过拉取")
+        codes = self.watchlist_mgr.get_stock_codes()
+        if not codes or time.time() < self._backoff_until:
             return None
-
-        # 退避检查
-        if time.time() < self._backoff_until:
-            remaining = int(self._backoff_until - time.time())
-            logger.warning(f"退避中，剩余 {remaining} 秒")
-            return None
-
-        url = f"https://qt.gtimg.cn/q={','.join(codes)}"
-        headers = {"User-Agent": random.choice(_USER_AGENTS)}
-
         try:
-            resp = _requests.get(url, headers=headers, timeout=15)
-            resp.encoding = "gbk"
-        except Exception as e:
-            self._on_fetch_failure(str(e))
-            self.stats["errors"] += 1
-            return None
-
-        all_data = []
-        for line in resp.text.strip().split(";"):
-            line = line.strip()
-            if not line or '=""' in line:
-                continue
-            match = _re.search(r'v_(\w+)="(.+)"', line)
-            if not match:
-                continue
-            fields = match.group(2).split("~")
-            if len(fields) < 49:
-                continue
-            try:
-                price = float(fields[3]) if fields[3] else None
-                if price is None or price <= 0:
-                    continue
-
-                turnover_wan = float(fields[37]) if fields[37] else 0
-                flow_cap_yi = float(fields[44]) if fields[44] else 0
-                total_cap_yi = float(fields[45]) if fields[45] else 0
-
-                all_data.append({
-                    "代码": fields[2],
-                    "名称": fields[1],
-                    "最新价": price,
-                    "涨跌幅": float(fields[32]) if fields[32] else 0,
-                    "涨跌额": float(fields[31]) if fields[31] else 0,
-                    "成交量": int(float(fields[36])) if fields[36] else 0,
-                    "成交额": turnover_wan * 10000,
-                    "振幅": float(fields[43]) if fields[43] else 0,
-                    "最高": float(fields[33]) if fields[33] else 0,
-                    "最低": float(fields[34]) if fields[34] else 0,
-                    "今开": float(fields[5]) if fields[5] else 0,
-                    "昨收": float(fields[4]) if fields[4] else 0,
-                    "换手率": float(fields[38]) if fields[38] else 0,
-                    "市盈率-动态": float(fields[39]) if fields[39] else 0,
-                    "流通市值": flow_cap_yi * 1e8,
-                    "总市值": total_cap_yi * 1e8,
-                    "市净率": float(fields[46]) if fields[46] else 0,
-                    "量比": float(fields[49]) if len(fields) > 49 and fields[49] else 0,
-                })
-            except (ValueError, IndexError):
-                continue
-
-        if not all_data:
-            self._on_fetch_failure("腾讯 API 未返回有效数据")
+            data = quotes.quotes(sorted(codes))
+            now = datetime.now(quotes.SHANGHAI)
+            rows = [r for r in data if quotes.fresh(r, now)]
+            if not rows:
+                raise ValueError("没有可用的当日新行情")
+        except (RequestException, ValueError) as exc:
+            self._on_fetch_failure(str(exc))
             self.stats["errors"] += 1
             return None
 
         self._on_fetch_success()
+        self.stats["last_stock_count"] = len(rows)
+        return self.enrich_quotes(rows)
 
-        df = pd.DataFrame(all_data)
-        df.insert(0, "序号", range(1, len(df) + 1))
-
-        # 数值转换
-        for col in ["最新价", "涨跌幅", "涨跌额", "成交量", "成交额", "振幅",
-                     "最高", "最低", "今开", "昨收", "换手率", "市盈率-动态",
-                     "市净率", "总市值", "流通市值"]:
-            if col in df.columns:
-                df[col] = pd.to_numeric(df[col], errors="coerce")
-
-        # 计算涨速、5分钟涨跌
-        df = self._enrich_speed_fields(df)
-
-        self.stats["last_stock_count"] = len(df)
-        logger.info(f"获取到 {len(df)} 只自选股数据")
-        return df
+    def enrich_quotes(self, rows: list[dict]) -> pd.DataFrame:
+        """CLI 与 Web 共用行情时间和涨速窗口，重复刷新不能制造新样本。"""
+        return self._enrich_speed_fields(pd.DataFrame(rows))
 
     # ─── 涨速 / 5分钟涨跌 ───
 
     def _enrich_speed_fields(self, df: pd.DataFrame) -> pd.DataFrame:
         """基于快照缓存计算涨速和5分钟涨跌。"""
-        now = time.time()
-
-        # 清理过期
-        expired = [c for c, snaps in self._price_snapshots.items()
-                   if not any(now - ts < self._snapshot_max_age for ts, _ in snaps)]
-        for c in expired:
-            del self._price_snapshots[c]
-        for c in self._price_snapshots:
-            self._price_snapshots[c] = [
-                (ts, p) for ts, p in self._price_snapshots[c]
-                if now - ts < self._snapshot_max_age
-            ]
-
         speed_values, five_min_values = [], []
 
         for _, row in df.iterrows():
@@ -293,24 +186,24 @@ class PulseRadarScanner:
                 five_min_values.append(0)
                 continue
 
-            self._price_snapshots.setdefault(code, []).append((now, price))
+            sample = datetime.fromisoformat(row["行情时间"]).replace(tzinfo=quotes.SHANGHAI).timestamp()
+            snaps = self._price_snapshots.setdefault(code, [])
+            if not snaps or sample > snaps[-1][0]:
+                snaps.append((sample, price))
 
-            # 涨速: ~1 分钟前
-            speed = 0
-            for ts, p in reversed(self._price_snapshots[code]):
-                age = now - ts
-                if 30 <= age <= 120 and p > 0:
-                    speed = (price - p) / p * 100 / (age / 60)
-                    break
+            # 按行情时间保留窗口，不用 HTTP 请求到达时间估算涨幅。
+            snaps[:] = [(ts, p) for ts, p in snaps if sample - ts < self._snapshot_max_age]
 
-            # 5分钟涨跌: ~5 分钟前
-            five_min = 0
-            for ts, p in reversed(self._price_snapshots[code]):
-                age = now - ts
-                if 240 <= age <= 420 and p > 0:
-                    five_min = (price - p) / p * 100
-                    break
+            def change(seconds, start, end):
+                candidates = [(sample-ts, p) for ts, p in snaps if start <= sample-ts <= end and p > 0]
+                if not candidates:
+                    return 0
+                age, previous = min(candidates, key=lambda item: abs(item[0]-seconds))
+                result = (price/previous - 1)*100
+                return result * 60/age if seconds == 60 else result
 
+            speed = change(60, 30, 120)
+            five_min = change(300, 270, 330)
             speed_values.append(round(speed, 2))
             five_min_values.append(round(five_min, 2))
 
@@ -325,6 +218,7 @@ class PulseRadarScanner:
         self.stats["scan_count"] += 1
         self.stats["last_scan_time"] = datetime.now().isoformat()
 
+        self.watchlist_mgr.reload()
         df = self._fetch_watchlist_data()
         if df is None:
             return []
@@ -361,11 +255,11 @@ class PulseRadarScanner:
     def process_signals(self, signals: list[dict]):
         """处理异动信号：记录日志 + 推送通知。"""
         for signal in signals:
-            self.signal_logger.log_signal(signal)
             notified = notify_signal(signal, self.config)
             if notified:
                 signal["notified"] = True
                 self.stats["notify_count"] += 1
+            self.signal_logger.log_signal(signal)
 
     # ─── 状态管理 ───
 

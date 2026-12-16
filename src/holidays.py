@@ -5,7 +5,7 @@ holidays.py – 中国 A 股交易日历模块
 提供 is_trading_day / next_trading_day 两个核心查询函数。
 
 数据来源：中国证监会每年年底发布的下一年休市安排公告。
-2026 年日期为根据国务院假日办惯例预估，正式公告后需核实更新。
+2026 年交易日参照 https://www.sse.com.cn/disclosure/dealinstruc/closed/
 """
 
 from __future__ import annotations
@@ -58,9 +58,9 @@ _HOLIDAYS_2025: Set[datetime.date] = {
 }
 
 # ────────────────────────────────────────────────────────────
-# 2026 年 A 股休市安排（预估，正式公告后需核实）
+# 2026 年 A 股休市安排
 #   元旦          : 1 月 1 日 – 1 月 2 日
-#   春节          : 2 月 17 日 – 2 月 23 日
+#   春节          : 2 月 15 日 – 2 月 23 日
 #   清明节        : 4 月 5 日 – 4 月 6 日
 #   劳动节        : 5 月 1 日 – 5 月 5 日
 #   端午节        : 6 月 19 日
@@ -72,6 +72,8 @@ _HOLIDAYS_2026: Set[datetime.date] = {
     datetime.date(2026, 1, 1),
     datetime.date(2026, 1, 2),
     # 春节
+    datetime.date(2026, 2, 15),
+    datetime.date(2026, 2, 16),
     datetime.date(2026, 2, 17),
     datetime.date(2026, 2, 18),
     datetime.date(2026, 2, 19),

@@ -6,7 +6,6 @@ PulseRadar — P1 增强信号检测模块
 import logging
 from datetime import datetime
 
-import akshare as ak
 import pandas as pd
 
 logger = logging.getLogger(__name__)
@@ -35,6 +34,8 @@ class SectorResonance:
     
     def refresh(self):
         """刷新板块涨幅排行数据并预加载成分股映射。"""
+        import akshare as ak
+
         now = datetime.now().timestamp()
         if now - self._last_refresh < self._refresh_interval:
             return

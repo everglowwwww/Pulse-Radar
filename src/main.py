@@ -283,9 +283,18 @@ def cmd_watchlist(args, config: dict):
             extras.append(f"目标价 {s['target_price']:.2f}")
         if s.get("stop_loss"):
             extras.append(f"止损价 {s['stop_loss']:.2f}")
+        if s.get("volume_ratio"):
+            extras.append(f"量比 {s['volume_ratio']:.2f} 倍")
+        if s.get("five_min_gain"):
+            extras.append(f"5 分钟涨幅 {s['five_min_gain']:.2f}%")
         if extras:
             line += f" | {' | '.join(extras)}"
         print(line)
+
+
+def cmd_web(args, config: dict):
+    from src.web import serve
+    serve(config, args._config_path, args.port)
 
 
 def main():
@@ -299,6 +308,8 @@ def main():
     )
     
     subparsers = parser.add_subparsers(dest="command", help="可用命令")
+    web = subparsers.add_parser("web", help="启动本地双模式 Web 界面")
+    web.add_argument("--port", type=int, default=4173)
     
     # start 命令
     start_parser = subparsers.add_parser("start", help="启动盯盘")
@@ -334,13 +345,15 @@ def main():
         parser.print_help()
         sys.exit(1)
     
-    config_path = get_config_path(args.config)
+    config_path = str(Path(get_config_path(args.config)).resolve())
     config = load_config(config_path)
+    config["output_dir"] = str(Path(config_path).parent / Path(config["output_dir"]).expanduser())
     
     # 将 config_path 挂到 args 上供子命令使用
     args._config_path = config_path
     
     commands = {
+        "web": cmd_web,
         "start": cmd_start,
         "stop": cmd_stop,
         "status": cmd_status,

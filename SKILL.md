@@ -1,8 +1,8 @@
 ---
 name: pulse-radar
 description: >-
-  AI 盘中异动雷达。实时扫描全市场 A 股，检测涨速异动、量比突变、涨停/炸板等信号，
-  通过桌面通知推送值得关注的异动。
+  自选股盘中异动雷达。通过腾讯财经获取沪深 A 股行情，检测涨速、量比、VWAP 和价位信号。
+  支持「打开雷达网页」「真实行情」「模拟行情」「作品集演示」，以及独立后台盯盘。
   当用户提到"开始盯盘""启动雷达""PulseRadar""停止盯盘""关闭雷达"
   "雷达状态""盯盘状态""今日异动""异动汇总""调整灵敏度"
   "盯住 XXX""关注 XXX""取消盯住""我的自选""盯梢列表"时使用。
@@ -14,48 +14,33 @@ metadata:
 
 # PulseRadar — AI 盘中异动雷达
 
-## 项目路径
+## 运行位置
 
-- 项目目录：`/Users/peilinli/Desktop/Vibecoding/Pulse-Radar`
-- Python 入口：`src/main.py`
-- 配置文件：`config.json`
-- 输出目录：`~/Desktop/PulseRadar`（PID 文件、状态文件、日志在此）
-- 虚拟环境：`.venv`（由 uv 管理）
+首次安装且没有本机配置时，执行 `cp -n config.example.json config.json`。个人自选股与通知设置只写入本机 `config.json`。
 
-## 运行方式
+以本文件所在的项目根目录为工作目录。默认读取 `config.json`，相对输出目录基于配置文件所在目录解析，当前为 `./output`。下列命令使用项目虚拟环境，若尚未安装可先执行 `uv sync`，或用 `uv run python` 替代 `.venv/bin/python`。
 
-所有命令通过 `uv run` 在项目虚拟环境中执行：
+## 网页和作品集模式
 
-```bash
-cd /Users/peilinli/Desktop/Vibecoding/Pulse-Radar
-export PATH="$HOME/.local/bin:$PATH"
+用户想打开可视化界面时，复用已启动的本机 PulseRadar Web 服务；若未启动，在项目根目录运行 `.venv/bin/python -m src.main web` 并保持进程运行。端口默认 4173，可通过 `--port` 指定其他端口。
 
-# 启动盯盘（前台，调试用）
-uv run python -m src.main start --foreground --verbose
-
-# 停止盯盘
-uv run python -m src.main stop
-
-# 查看运行状态
-uv run python -m src.main status
-
-# 查看今日异动汇总
-uv run python -m src.main today
-```
+- 打开网页时使用 `http://127.0.0.1:4173/`，真实行情使用 `http://127.0.0.1:4173/?demo=0`。
+- 演示、模拟和作品集使用 `http://127.0.0.1:4173/?demo=1`。离线也可打开 `web/index.html`。模拟不操作实际自选股。
+- 真实模式与命令行共用关注列表和日志。网页打开时会按交易时段轮询并检测异动。已有独立扫描进程时，网页读取它的异动记录。用户要求后台盯盘时使用下方启动流程。
+- 真实模式下的附加规则保存在每个自选股的 `target_price`、`stop_loss`、`volume_ratio`、`five_min_gain`。网页里保存的修改会在独立扫描器下一轮读取。
 
 ## 用户指令映射
-
-根据用户的自然语言指令，执行对应的命令：
 
 ### 启动类
 
 触发词：「开始盯盘」「启动雷达」「PulseRadar 启动」「start」
 
 操作：
-1. 先执行 `uv run python -m src.main status` 检查是否已在运行
+1. 先执行 `.venv/bin/python -m src.main status` 检查是否已在运行
 2. 如果未运行，执行以下命令在后台启动（**必须用后台模式**）：
    ```bash
-   cd /Users/peilinli/Desktop/Vibecoding/Pulse-Radar && export PATH="$HOME/.local/bin:$PATH" && nohup uv run python -m src.main start --foreground > ~/Desktop/PulseRadar/console.log 2>&1 &
+   mkdir -p output
+   nohup .venv/bin/python -m src.main start --foreground > output/console.log 2>&1 &
    ```
 3. 等待 2 秒后检查状态确认启动成功
 4. 回复用户启动结果
@@ -65,7 +50,7 @@ uv run python -m src.main today
 触发词：「停止盯盘」「关闭雷达」「PulseRadar 停止」「stop」
 
 操作：
-1. 执行 `cd /Users/peilinli/Desktop/Vibecoding/Pulse-Radar && export PATH="$HOME/.local/bin:$PATH" && uv run python -m src.main stop`
+1. 执行 `export PATH="$HOME/.local/bin:$PATH" && .venv/bin/python -m src.main stop`
 2. 回复用户已停止
 
 ### 状态查询类
@@ -73,8 +58,8 @@ uv run python -m src.main today
 触发词：「雷达状态」「盯盘状态」「PulseRadar 状态」「status」
 
 操作：
-1. 执行 `cd /Users/peilinli/Desktop/Vibecoding/Pulse-Radar && export PATH="$HOME/.local/bin:$PATH" && uv run python -m src.main status`
-2. 读取 `~/Desktop/PulseRadar/status.json` 获取详细信息
+1. 执行 `export PATH="$HOME/.local/bin:$PATH" && .venv/bin/python -m src.main status`
+2. 读取 `output/status.json` 获取详细信息
 3. 以友好格式回复用户
 
 ### 今日异动汇总
@@ -82,7 +67,7 @@ uv run python -m src.main today
 触发词：「今日异动」「异动汇总」「today」
 
 操作：
-1. 执行 `cd /Users/peilinli/Desktop/Vibecoding/Pulse-Radar && export PATH="$HOME/.local/bin:$PATH" && uv run python -m src.main today`
+1. 执行 `export PATH="$HOME/.local/bin:$PATH" && .venv/bin/python -m src.main today`
 2. 将结果以表格/列表形式回复用户
 
 ### 灵敏度调整
@@ -106,45 +91,22 @@ uv run python -m src.main today
 
 操作：
 ```bash
-cd /Users/peilinli/Desktop/Vibecoding/Pulse-Radar && export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
 # 添加自选股（需先查询股票代码和名称）
-uv run python -m src.main watch <代码> --name <名称> [--target-price <目标价>] [--stop-loss <止损价>]
+.venv/bin/python -m src.main watch <代码> --name <名称> [--target-price <目标价>] [--stop-loss <止损价>]
 
 # 移除自选股
-uv run python -m src.main unwatch <代码>
+.venv/bin/python -m src.main unwatch <代码>
 
 # 查看自选股列表
-uv run python -m src.main watchlist
+.venv/bin/python -m src.main watchlist
 ```
 
-说明：
-- 自选股不受全市场过滤器限制（不会被市值/成交额过滤掉）
-- 自选股推送阈值默认 30 分（全市场是 60 分），轻微异动也会通知
-- 自选股通知会标注 ⭐ 以区分全市场扫描的通知
-- 支持设置目标价（到达后推送 🎯 提醒）和止损价（跌破后推送 🚨 预警）
-- 午盘休市时（11:30-13:00）会推送自选股状态小结
+综合异动按自选股推送阈值筛选，默认 30 分。用户额外设置的监控条件独立触发。命令行添加、取消关注后，网页在下次获取行情时同步。
 
-## 通知格式示例
+## 数据说明
 
-```
-标题：🔴 正在快速拉升 · 兆易创新
-正文：当前涨幅 +5.2% (603986)
-     交易量是平时的 4.3 倍
-     明显异动 (78分)
-```
-
-```
-标题：⚠️ 涨停打开了 · XX科技
-正文：当前涨幅 +9.8% (300xxx)
-     交易量是平时的 6 倍（非常活跃）
-     值得关注 (65分)
-```
-
-## 注意事项
-
-1. 仅交易时间（09:25-15:05，工作日）自动扫描，非交易时间自动暂停
-2. 数据来源为 AKShare（东方财富公开接口），个人研究用途
-3. 所有推送均为 AI 信号参考，**不构成投资建议**
-4. 每轮扫描需获取全市场 5800+ 只股票数据（58 页分页），实际耗时约 60-90 秒，因此真实轮询频率约为每 1-2 分钟一次
-5. 如数据量异常骤降（疑似触发反爬），会自动暂停 5 分钟
+1. 数据来自腾讯财经。区分报价时间和获取时间，休市或断连时不可将历史报价标为正在交易。
+2. 按配置的 `poll_interval` 解释独立扫描周期，当前为 300 秒。网页独立检测时约每 60 秒刷新一次。
+3. 信号来源为规则和评分。按日志展示触发原因，不将分数解释为预测概率或交易建议。

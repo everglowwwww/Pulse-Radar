@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="PulseRadar 是一款自选股异动提醒与复盘工具。设置条件，在分时图上看懂提醒，再记下自己的判断。">
+  <meta property="og:title" content="PulseRadar — 自选股异动提醒与复盘">
+  <meta property="og:url" content="https://everglowwwww.github.io/Pulse-Radar/showcase/">
+  <meta property="og:image" content="https://everglowwwww.github.io/Pulse-Radar/showcase/media/cover.jpg">
+  <meta property="og:description" content="在分时图上查看自选股异动、核对提醒条件，再保存一次复盘。休市也能通过模拟行情体验。">
+  <title>PulseRadar — 自选股异动提醒与复盘</title>
+  <link rel="icon" href="../radar.svg">
+  <link rel="stylesheet" href="page.css">
+  <link rel="stylesheet" href="pulse.css">
+  <script defer src="page.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar shell">
+      <a href="#overview" class="brand"><img src="../radar.svg" width="25" height="25" alt="">PulseRadar</a>
+      <nav aria-label="页面导航">
+        <a href="#overview">Overview</a><a href="#explore">Explore</a>
+        <a href="#film">In action</a><a href="#faq">FAQ</a>
+      </nav>
+      <a class="github" href="https://github.com/everglowwwww/Pulse-Radar" aria-label="GitHub 仓库">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21.5v-4c0-1 .25-1.6 1-2-5-.6-7-2.7-7-7a5.6 5.6 0 0 1 1.5-3.8C4 3.6 4 2.3 4.5 1.5 6 1.5 7 2 8.5 3a13 13 0 0 1 7 0c1.5-1 2.5-1.5 4-1.5.5 1 .5 2.1 0 3.2A5.6 5.6 0 0 1 21 8.5c0 4.3-2 6.4-7 7 .75.4 1 1.5 1 2.5v3.5M9 19c-6 2-4-3-7-3.5"/></svg>
+      </a>
+      <button id="motion" aria-label="暂停动效"><span></span></button>
+      <a class="pill small" href="../index.html?portfolio=1&amp;demo=1#monitor">Open app</a>
+    </div>
+  </header>
+  <main>
+    <section id="overview">
+      <div class="dial" aria-hidden="true">
+        <canvas width="1800" height="1800"></canvas>
+        <div class="sweep"></div>
+        <i style="--x:77%;--y:33%;--delay:-.3s"></i>
+        <i style="--x:19%;--y:60%;--delay:-1.8s"></i>
+        <i style="--x:62%;--y:74%;--delay:-2.6s"></i>
+      </div>
+      <div class="intro">
+        <h1>PulseRadar</h1>
+        <p>自选股有异动，再看一眼。</p>
+        <div class="actions">
+          <a class="pill" href="../index.html?portfolio=1&amp;demo=1#monitor">体验模拟版 <span aria-hidden="true">↗</span></a>
+          <a class="watch" href="#film"><b aria-hidden="true">▶</b> 观看演示</a>
+        </div>
+      </div>
+      <a href="#explore" class="down" aria-label="了解产品"></a>
+    </section>
+    <section id="explore">
+      <div class="shell">
+        <div class="heading">
+          <p class="eyebrow">Product tour</p>
+          <h2>一次提醒，从设置到复盘。</h2>
+          <p>提前设好你关心的变化。提醒出现时，回到分时图，看看当时发生了什么。</p>
+        </div>
+        <div class="tour">
+          <div class="steps" role="group" aria-label="操作步骤">
+            <button aria-pressed="true" data-slide="rule"><em>01</em>设置条件<span>关注招商银行，把量比提醒设为 3.75 倍。</span></button>
+            <button aria-pressed="false" data-slide="alert"><em>02</em>收到提醒<span>点击「模拟异动」。14:36，分时图上出现橙色标记。</span></button>
+            <button aria-pressed="false" data-slide="reason"><em>03</em>查看原因<span>点击提醒，核对量比、触发时价格和最初的条件。</span></button>
+            <button aria-pressed="false" data-slide="feedback"><em>04</em>留下复盘<span>评价这次提醒，记下下次还想看的指标。</span></button>
+          </div>
+          <div class="mount">
+            <span class="apparatus pulse wide">
+              <span class="housing">
+                <span class="work-screen">
+                  <img class="showing" src="media/rule.jpg" alt="给招商银行设置 3.75 倍量比提醒">
+                  <video id="preview" muted playsinline preload="none" src="media/motion-reel.mp4" aria-label="样机内快速演示"></video>
+                </span>
+                <span class="engraving">PR &nbsp; / &nbsp; 01</span><i class="vents"></i><i class="indicator"></i>
+              </span><span class="foot"></span>
+            </span>
+            <div class="device-actions"><button id="preview-toggle">▶ 播放 12 秒预览</button>
+              <button id="expand" aria-label="放大当前界面">查看大图 ↗</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="experiment" class="shell">
+      <div>
+        <p class="eyebrow">Try it</p>
+        <h2>这一次，会提醒吗？</h2>
+        <p>14:36，招商银行的模拟量比达到 4.12 倍。<br>拖动提醒线，看看同一笔行情会怎样。</p>
+      </div>
+      <div class="experiment">
+        <div class="reading"><span>模拟量比</span><span id="result" role="status"></span></div>
+        <strong>4.12 <small>倍</small></strong>
+        <div class="scale">
+          <div class="signal"></div>
+          <input type="range" min="2" max="6" step=".01" value="3.75" id="threshold" aria-label="量比提醒阈值">
+        </div>
+        <div class="reading"><label for="threshold">提醒线 ≥ <output for="threshold">3.75</output> 倍</label><button id="reset">重置</button></div>
+      </div>
+    </section>
+    <section id="film" class="shell">
+      <div class="heading">
+        <p class="eyebrow">In action</p>
+        <h2>看一遍，再亲手试试。</h2>
+      </div>
+      <div class="player">
+        <video controls playsinline preload="metadata" poster="media/alert.jpg" aria-label="从关注招商银行到保存复盘，模拟操作演示">
+          <source src="media/walkthrough.mp4" type="video/mp4">
+          <track src="media/walkthrough.zh.vtt" kind="captions" label="简体中文" srclang="zh" default>
+        </video>
+      </div>
+      <div class="versions" role="group" aria-label="选择视频">
+        <button aria-pressed="true" data-film="walkthrough">完整演示 · 42 秒</button>
+        <button aria-pressed="false" data-film="motion-reel">快速预览 · 12 秒</button>
+      </div>
+    </section>
+    <section id="faq" class="shell">
+      <h2>常见问题</h2>
+      <div>
+        <details><summary>休市时也能试用吗？</summary><p>可以。进入模拟版，选中一只股票，点「模拟异动」，就能触发一条提醒。点右上角头像可重置体验数据。</p></details>
+        <details><summary>真实行情从哪里来？</summary><p>本机版通过原有的 PulseRadar Skill 连接腾讯财经，交易时段打开网页可每分钟检查一次。休市时显示最近报价，数据可能有延迟。<a href="https://github.com/everglowwwww/Pulse-Radar">查看项目源码 ↗</a></p></details>
+        <details><summary>「查看原因」能告诉我什么？</summary><p>它列出哪条规则触发了通知，以及当时的指标和价格。量比变化反映成交活跃程度，无法单独解释股价涨跌或预测走势。</p></details>
+        <details><summary>复盘笔记保存在哪里？</summary><p>模拟版把关注、提醒和笔记保存在当前浏览器，与本机真实行情分开。清空网站数据或重置演示后，模拟记录会消失。</p></details>
+      </div>
+    </section>
+    <section class="outro">
+      <img src="../radar.svg" width="48" height="48" alt="">
+      <h2>试着触发第一条提醒。</h2>
+      <a class="pill" href="../index.html?portfolio=1&amp;demo=1#monitor">体验模拟版 <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <footer class="shell"><span>PulseRadar &nbsp; / &nbsp; LEOLEE</span><span>模拟数据仅供体验，不构成投资建议。</span></footer>
+  <dialog aria-label="放大的操作界面"><button aria-label="关闭大图">×</button><img alt=""></dialog>
+</body>
+</html>

@@ -219,12 +219,13 @@ def format_signal_notification(signal: dict) -> tuple[str, str]:
     
     # 第三行：信号原因（如果有）
     reasons = signal.get("reasons", [])
-    if reasons and signal_type in ("VWAP突破", "板块共振", "封单强度", "目标价到达", "止损预警"):
+    if reasons and (signal.get("condition") or signal_type in ("VWAP突破", "板块共振", "封单强度", "目标价到达", "止损预警")):
         lines.append(reasons[0])
     
     # 最后一行：异动强度
-    score_desc = _describe_score(score)
-    lines.append(f"{score_desc} ({score:.0f}分)")
+    if not signal.get("condition"):
+        score_desc = _describe_score(score)
+        lines.append(f"{score_desc} ({score:.0f}分)")
     
     message = "\n".join(lines)
     

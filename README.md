@@ -1,4 +1,41 @@
-# PulseRadar — A 股盘中异动雷达 📡
+<h1 align="center">PulseRadar</h1>
+<p align="center">自选股有异动，再看一眼。<br>Watchlist alerts and review for A-shares.</p>
+<p align="center">
+  <a href="https://everglowwwww.github.io/Pulse-Radar/showcase/">产品介绍</a> ·
+  <a href="https://everglowwwww.github.io/Pulse-Radar/">在线模拟体验</a> ·
+  <a href="web/showcase/media/walkthrough.mp4">42 秒演示</a> ·
+  <a href="展示素材/">展示素材</a>
+</p>
+
+[![PulseRadar 产品介绍页](web/showcase/media/cover.jpg)](https://everglowwwww.github.io/Pulse-Radar/showcase/)
+
+## 产品介绍与作品集
+
+[产品介绍页](https://everglowwwww.github.io/Pulse-Radar/showcase/) 包含可切换界面的监视器样机、可拖动的量比阈值和操作影片。[在线体验](https://everglowwwww.github.io/Pulse-Radar/) 只使用模拟数据，休市时也能试用。点击「模拟异动」后，在通知里查看触发条件，再保存复盘。数据只保存在当前浏览器。
+
+运行 `python3 scripts/package_showcase.py` 可生成独立网页和素材包，详见[作品集交付与预览](docs/PORTFOLIO.md)和[素材说明](展示素材/素材说明.md)。
+
+## 本机 Web 界面
+
+在项目根目录启动双模式服务。使用项目现有的 Python 环境时可运行 `.venv/bin/python -m src.main web`，首次安装可使用下面的命令。
+
+```bash
+cp -n config.example.json config.json
+uv sync
+uv run python -m src.main web
+```
+
+打开 [本机界面](http://127.0.0.1:4173/)，在右上角切换行情模式。服务仅监听 127.0.0.1。可以通过 `web --port 4180` 指定其他端口。
+
+- [真实行情](http://127.0.0.1:4173/?demo=0) 读取本机 `config.json` 和异动日志。输入沪深 A 股名称、代码或拼音搜索。添加、取消关注和保存提醒直接同步到 Skill。除了综合异动评分，还能独立设置目标价、下方提醒价、量比和 5 分钟涨幅。个股附加条件可以留空。
+- [本机模拟](http://127.0.0.1:4173/?demo=1) 强制以模拟模式打开。也可直接打开 [web/index.html](web/index.html) 离线使用。搜索「招商银行」，确认关注后点击「模拟异动」，再点击「查看原因」和「复盘反馈」。点击右上角头像可重置模拟数据。
+- 默认入口记住上次切换的模式。演示数据、真实行情的已读状态与两种模式的复盘笔记分别保存在当前浏览器中，按访问地址隔离。演示不读写真实配置和异动日志。
+
+真实模式使用腾讯财经报价、分钟成交数据与不复权日线。分时显示交易时段，5 日、1 月、3 月各取最近 5、22、66 个交易日。界面标注报价时间，数据可能延迟。交易期间网页约每 60 秒请求一次行情，休市仅显示最近报价。延迟超过 3 分钟的报价不触发新提醒。
+
+在真实模式下保持网页打开，网页会调用 Python 的自选股检测逻辑，将异动写入 `output/pulse-radar-YYYY-MM-DD.json`。浏览器休眠可能影响刷新。若还需关页后持续扫描，可按下文启动独立的 `start` 进程。检测到该进程后，网页展示其日志，扫描周期由 `poll_interval` 决定，当前配置为 300 秒。桌面通知由独立进程负责。切到演示模式不停止已启动的独立进程。
+
+## Python 监控工具
 
 > 像一个经验丰富的操盘手坐在你旁边，平时安静不打扰，一有异动立刻拍你肩膀：「这个值得看一眼」。
 
@@ -55,6 +92,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 # 克隆项目
 git clone https://github.com/everglowwwww/Pulse-Radar.git
 cd Pulse-Radar
+cp -n config.example.json config.json
 
 # 安装依赖
 uv sync
@@ -62,7 +100,7 @@ uv sync
 
 ### 配置自选股
 
-编辑 `config.json`，在 `watchlist.stocks` 中添加你要监控的股票：
+本机的 `config.json` 已从版本控制中排除。通过本机网页添加关注，也可以编辑 `watchlist.stocks`。
 
 ```json
 {
@@ -141,7 +179,8 @@ uv run python -m src.main watchlist
 
 ```
 Pulse-Radar/
-├── config.json              # 运行配置（自选股、轮询间隔、通知设置）
+├── config.example.json      # 不含个人自选股的配置模板
+├── config.json              # 本机运行配置，不提交
 ├── pyproject.toml            # Python 项目配置
 ├── src/
 │   ├── main.py               # CLI 入口（start/stop/status/today/watch）

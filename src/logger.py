@@ -6,6 +6,7 @@ PulseRadar — JSON 日志系统
 import json
 import os
 import logging
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -33,18 +34,9 @@ class SignalLogger:
     def _ensure_today_file(self):
         """确保当日日志文件已加载。"""
         today = datetime.now().strftime("%Y-%m-%d")
-        if today != self._today_date:
-            # 日期切换，重新加载
-            self._today_date = today
-            self._today_file = self._get_log_file(today)
-            if self._today_file.exists():
-                try:
-                    with open(self._today_file, "r", encoding="utf-8") as f:
-                        self._signals_today = json.load(f)
-                except (json.JSONDecodeError, IOError):
-                    self._signals_today = []
-            else:
-                self._signals_today = []
+        # CLI 和网页可能先后接管扫描，写入前先读入上一个进程的记录。
+        self._today_file = self._get_log_file(today)
+        self._signals_today = self.get_signals_by_date(today)
     
     def log_signal(self, signal: dict):
         """
@@ -73,8 +65,10 @@ class SignalLogger:
         
         # 写入文件
         try:
-            with open(self._today_file, "w", encoding="utf-8") as f:
+            with tempfile.NamedTemporaryFile(mode="w", dir=self.output_dir, encoding="utf-8",
+                                             delete=False) as f:
                 json.dump(self._signals_today, f, ensure_ascii=False, indent=2)
+            Path(f.name).replace(self._today_file)
         except IOError as e:
             logger.error(f"写入日志文件失败: {e}")
     

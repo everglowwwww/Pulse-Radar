@@ -1,246 +1,162 @@
-"""
-端到端集成测试 — 使用 mock 数据模拟完整的扫描流程。
-不依赖 AKShare 网络请求。
-"""
-
+"""Offline contract tests across the Tencent adapter, scanner, Skill and Web."""
 import json
-import tempfile
-from pathlib import Path
-from unittest.mock import patch, MagicMock
+from datetime import datetime, timedelta
+from unittest.mock import patch
 
-import pandas as pd
 import pytest
+import requests
 
+from src import quotes
+from src.main import load_config
 from src.scanner import PulseRadarScanner
+from src.web import Radar, market_phase, validate_rules
+
+NOW = datetime(2026, 12, 16, 10, 30, tzinfo=quotes.SHANGHAI)
+RULES = dict(target_price=101, stop_loss=95, volume_ratio=None, five_min_gain=None)
 
 
-def _mock_market_df() -> pd.DataFrame:
-    """构造模拟全市场行情 DataFrame，包含各种类型的股票。
-    
-    为通过反爬保护（stock_count >= 1000），使用填充行补足到 1200 条。
-    """
-    notable_rows = [
-        # 涨速异动 + 放量 → 应触发信号
-        {
-            "代码": "000001", "名称": "平安银行",
-            "最新价": 12.50, "涨跌幅": 4.5, "涨速": 3.5,
-            "5分钟涨跌": 3.2, "量比": 5.0, "换手率": 3.5,
-            "成交额": 500_000_000, "成交量": 40_000_000,
-            "流通市值": 80_000_000_000,
-        },
-        # 极端量比突变 → 应触发信号
-        {
-            "代码": "600519", "名称": "贵州茅台",
-            "最新价": 1800.00, "涨跌幅": 1.2, "涨速": 0.3,
-            "5分钟涨跌": 0.5, "量比": 10.0, "换手率": 2.0,
-            "成交额": 3_000_000_000, "成交量": 1_700_000,
-            "流通市值": 2_000_000_000_000,
-        },
-        # 正常股票 → 不应触发
-        {
-            "代码": "000002", "名称": "万科A",
-            "最新价": 8.00, "涨跌幅": 0.5, "涨速": 0.1,
-            "5分钟涨跌": 0.2, "量比": 1.2, "换手率": 1.5,
-            "成交额": 200_000_000, "成交量": 25_000_000,
-            "流通市值": 60_000_000_000,
-        },
-        # ST 股 → 应被过滤
-        {
-            "代码": "000003", "名称": "ST退市股",
-            "最新价": 1.50, "涨跌幅": 5.0, "涨速": 4.0,
-            "5分钟涨跌": 5.0, "量比": 8.0, "换手率": 10.0,
-            "成交额": 50_000_000, "成交量": 30_000_000,
-            "流通市值": 500_000_000,
-        },
-        # 小市值 → 应被过滤
-        {
-            "代码": "000004", "名称": "小盘股",
-            "最新价": 5.00, "涨跌幅": 3.0, "涨速": 3.0,
-            "5分钟涨跌": 3.0, "量比": 6.0, "换手率": 5.0,
-            "成交额": 20_000_000, "成交量": 4_000_000,
-            "流通市值": 800_000_000,
-        },
-    ]
-    # 填充行：普通平静的股票，满足反爬检测（>= 1000 条）
-    filler = [{
-        "代码": f"{100000 + i}", "名称": f"填充股{i}",
-        "最新价": 10.0, "涨跌幅": 0.1, "涨速": 0.0,
-        "5分钟涨跌": 0.0, "量比": 1.0, "换手率": 1.0,
-        "成交额": 100_000_000, "成交量": 10_000_000,
-        "流通市值": 5_000_000_000,
-    } for i in range(1200)]
-    return pd.DataFrame(notable_rows + filler)
+def quote(code="603986", price=102, at=NOW):
+    return {"代码": code, "名称": "测试", "最新价": price, "昨收": 100, "换手率": 1.0,
+            "涨跌幅": price-100, "最高": 103, "最低": 98, "今开": 99, "成交量": 12000,
+            "成交额": 120000000, "量比": 1, "行情时间": at.replace(tzinfo=None).isoformat()}
 
 
-def _mock_zt_df() -> pd.DataFrame:
-    """模拟涨停池数据。"""
-    return pd.DataFrame([{
-        "代码": "300999", "名称": "金龙鱼",
-        "封板资金": 8e8, "首次封板时间": "09:42",
-        "涨停统计": "3连板",
-    }])
+@pytest.fixture
+def config_path(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps({
+        "output_dir": str(tmp_path / "logs"), "notifications": {"desktop": False},
+        "watchlist": {"enabled": True, "push_threshold": 30, "stocks": [
+            {"code": "603986", "name": "测试", **RULES, "custom": "keep"}
+        ]},
+    }))
+    return path
 
 
-def _mock_zb_df() -> pd.DataFrame:
-    """模拟炸板池数据。"""
-    return pd.DataFrame([{
-        "代码": "002456", "名称": "欧菲光",
-        "炸板次数": 2,
-    }])
+@pytest.fixture
+def web(config_path, monkeypatch):
+    with patch("src.web.datetime") as clock:
+        clock.now.return_value = NOW
+        monkeypatch.setattr(quotes, "quotes", lambda codes: [quote(c) for c in codes])
+        yield Radar(load_config(config_path), config_path)
 
 
-def _make_config(tmpdir: str) -> dict:
-    """构造测试配置。"""
-    return {
-        "poll_interval": 5,
-        "push_threshold": 30,  # 低阈值确保能触发
-        "sensitivity": "medium",
-        "filters": {
-            "exclude_st": True,
-            "min_market_cap": 2_000_000_000,
-            "min_daily_turnover": 50_000_000,
-            "min_turnover_rate": 0.3,
-        },
-        "watchlist": {
-            "enabled": True,
-            "stocks": [
-                {"code": "000002", "name": "万科A", "target_price": 7.5, "stop_loss": None},
-            ],
-            "push_threshold": 20,
-            "midday_summary": True,
-        },
-        "notifications": {"desktop": False},  # 测试中禁用通知
-        "output_dir": tmpdir,
-    }
+def test_provider_parses_units_and_rejects_mismatches():
+    fields = [""] * 50
+    for k, value in {1:"测试", 2:"603986", 3:"12.50", 4:"12.10", 30:"20261216102530",
+                     36:"234", 37:"29.25", 44:"20", 49:"3.5"}.items():
+        fields[k] = value
+    raw = 'v_sh603986="' + "~".join(fields) + '";'
+    row, = quotes.parse_quotes(raw, ["sh603986"])
+    assert (row["行情时间"],row["成交额"],row["流通市值"],row["量比"]) == (
+        "2026-12-16T10:25:30", 292500, 2e9, 3.5)
+    assert not quotes.parse_quotes(raw, ["sz000001"])
+    for value in ["NaN", "0", "inf", "not a price"]:
+        assert not quotes.parse_quotes(raw.replace("12.50",value), ["sh603986"])
 
 
-class TestEndToEnd:
-    """端到端扫描集成测试。"""
+def test_real_minute_series_uses_increments_and_no_postclose_bars():
+    with patch("src.quotes._request") as request:
+        request.return_value.json.return_value = {"data":{"sh603986":{"data":{
+            "date":"20261216", "data":["0930 10 50", "0931 11 110", "1500 12 150", "1530 13 200"]
+        }}}}
+        result = quotes.minute_series("603986")
+        assert result["points"] == [["09:30",10,50],["09:31",11,60],["15:00",12,40]]
 
-    def setup_method(self):
-        self.tmpdir = tempfile.mkdtemp()
-        self.config = _make_config(self.tmpdir)
-        # 写入 config.json 供 WatchlistManager 使用
-        self.config_path = str(Path(self.tmpdir) / "config.json")
-        with open(self.config_path, "w") as f:
-            json.dump(self.config, f)
 
-    def _make_scanner(self) -> PulseRadarScanner:
-        return PulseRadarScanner(self.config, config_path=self.config_path)
+def test_cli_uses_live_watchlist_and_web_reads_log(config_path, web):
+    scanner = PulseRadarScanner(load_config(config_path), str(config_path))
+    web.change({"action":"edit","code":"603986","rules":dict(RULES,target_price=107)})
+    web.change({"action":"add","code":"000001","rules":RULES})
+    assert web.manager.get_stock_config("603986")["custom"] == "keep"
+    with (patch("src.scanner.datetime", wraps=datetime) as clock,
+          patch("src.scanner.push_watchlist_report"),
+          patch("src.scanner.notify_signal", return_value=True)):
+        clock.now.return_value = NOW
+        events = scanner.scan_once()
+        assert [e["stock_code"] for e in events] == ["000001"]
+        assert scanner.stats["last_stock_count"] == 2
+        scanner.process_signals(events)
+    web.change({"action":"remove","code":"000001"})
+    data = web.snapshot()
+    assert len(data["stocks"]) == 1
+    event, = data["alerts"]
+    assert event["notified"] and event["stock_code"] == "000001"
 
-    @patch("src.scanner.ak")
-    def test_full_scan_produces_signals(self, mock_ak):
-        """完整扫描流程应能检测到信号。"""
-        mock_ak.stock_zh_a_spot_em.return_value = _mock_market_df()
-        mock_ak.stock_zt_pool_em.return_value = _mock_zt_df()
-        mock_ak.stock_zt_pool_zbgc_em.return_value = _mock_zb_df()
 
-        scanner = self._make_scanner()
-        signals = scanner.scan_once()
+def test_web_uses_skill_guard_once_per_quote(web):
+    event, = web.snapshot()["alerts"]
+    assert event["condition"] == "价格 ≥ 101.00 元"
+    assert event["quote_time"] == "2026-12-16T10:30:00"
+    web.last_fetch = 0
+    assert web.snapshot()["alerts"] == [event]
+    assert web.log.get_today_summary()["total_signals"] == 1
 
-        # 平安银行（涨速异动+放量）或贵州茅台（极端量比）应该触发
-        assert len(signals) > 0
-        codes = [s["stock_code"] for s in signals]
-        # 至少一个核心信号触发
-        assert "000001" in codes or "600519" in codes
 
-    @patch("src.scanner.ak")
-    def test_st_filtered_out(self, mock_ak):
-        """ST 股票应被过滤掉。"""
-        mock_ak.stock_zh_a_spot_em.return_value = _mock_market_df()
-        mock_ak.stock_zt_pool_em.return_value = pd.DataFrame()
-        mock_ak.stock_zt_pool_zbgc_em.return_value = pd.DataFrame()
+def test_cli_owns_alerts_while_running(web):
+    with patch.object(web, "cli_active", return_value=True):
+        result = web.snapshot()
+        assert result["stocks"][0]["last"] == 102
+        assert result["alerts"] == []
 
-        scanner = self._make_scanner()
-        signals = scanner.scan_once()
 
-        codes = [s["stock_code"] for s in signals]
-        assert "000003" not in codes  # ST 退市股
+@pytest.mark.parametrize("hour,minute", [(8,50), (12,15), (15,30)])
+def test_outside_session_is_read_only(web, hour, minute):
+    with patch("src.web.datetime") as clock:
+        clock.now.return_value = NOW.replace(hour=hour, minute=minute)
+        data = web.snapshot()
+        assert data["stocks"][0]["last"] == 102 and data["phase"] != "交易中"
+        assert not data["alerts"]
 
-    @patch("src.scanner.ak")
-    def test_small_cap_filtered_out(self, mock_ak):
-        """小市值股应被过滤掉。"""
-        mock_ak.stock_zh_a_spot_em.return_value = _mock_market_df()
-        mock_ak.stock_zt_pool_em.return_value = pd.DataFrame()
-        mock_ak.stock_zt_pool_zbgc_em.return_value = pd.DataFrame()
 
-        scanner = self._make_scanner()
-        signals = scanner.scan_once()
+def test_stale_and_future_quotes_do_not_trigger(web):
+    for delta in [-86400, -300, 500]:
+        web.scan([quote(at=NOW + timedelta(seconds=delta))], NOW)
+    assert not web.history()
+    assert market_phase(NOW.replace(month=2, day=16)) == "休市"
 
-        codes = [s["stock_code"] for s in signals]
-        assert "000004" not in codes  # 小盘股
 
-    @patch("src.scanner.ak")
-    def test_process_signals_logs_to_file(self, mock_ak):
-        """信号处理后应写入 JSON 日志。"""
-        mock_ak.stock_zh_a_spot_em.return_value = _mock_market_df()
-        mock_ak.stock_zt_pool_em.return_value = pd.DataFrame()
-        mock_ak.stock_zt_pool_zbgc_em.return_value = pd.DataFrame()
+def test_unavailable_provider_keeps_history_and_no_fake_events(web):
+    original = web.snapshot()
+    web.last_fetch = 0
+    with patch("src.quotes.quotes", side_effect=requests.Timeout):
+        failed = web.snapshot()
+    assert failed["error"]
+    assert failed["stocks"] == original["stocks"]
+    assert failed["alerts"] == original["alerts"]
 
-        scanner = self._make_scanner()
-        signals = scanner.scan_once()
 
-        if signals:
-            scanner.process_signals(signals)
-            # 检查日志文件
-            log_files = list(Path(self.tmpdir).glob("pulse-radar-*.json"))
-            assert len(log_files) >= 1
-            with open(log_files[0]) as f:
-                logged = json.load(f)
-            assert len(logged) > 0
-            assert "stock_code" in logged[0]
-            assert "score" in logged[0]
+def test_five_minute_rule_uses_quote_time_not_refresh_frequency(web):
+    web.change({"action":"edit","code":"603986","rules":dict(RULES,target_price=None,five_min_gain=2)})
+    for i, price in enumerate([100,102,102,102,102,103]):
+        now = NOW + timedelta(minutes=i)
+        web.scan([quote(price=price,at=now)],now)
+    assert any("3.00%" in event["reasons"][0] for event in web.history()
+               if event.get("condition") == "5分钟涨跌 ≥ 2.00%")
 
-    @patch("src.scanner.ak")
-    def test_anti_crawl_protection(self, mock_ak):
-        """数据量骤降应触发反爬保护。"""
-        # 返回极少数据模拟反爬
-        tiny_df = _mock_market_df().head(1)  # 只有 1 条
-        mock_ak.stock_zh_a_spot_em.return_value = tiny_df
 
-        scanner = self._make_scanner()
-        result = scanner.fetch_market_data()
-        assert result is None  # 数据量太少，返回 None
+def test_independent_volume_rule_survives_scoring_threshold(web):
+    web.change({"action":"edit","code":"603986","rules":dict(RULES,target_price=None,volume_ratio=1.5)})
+    web.scan([{**quote(), "量比": 1.7}], NOW)
+    event, = web.history()
+    assert event["condition"] == "量比 ≥ 1.50 倍"
 
-    @patch("src.scanner.ak")
-    def test_empty_data_handled_gracefully(self, mock_ak):
-        """空数据不应崩溃。"""
-        mock_ak.stock_zh_a_spot_em.return_value = pd.DataFrame()
 
-        scanner = self._make_scanner()
-        result = scanner.fetch_market_data()
-        assert result is None
+def test_bad_config_input_does_not_mutate_watchlist(web, config_path):
+    previous = config_path.read_bytes()
+    for value in (-1, 0, float("inf"), float("nan"), True, "123"):
+        with pytest.raises(ValueError):
+            web.change({"action":"edit","code":"603986","rules":dict(RULES,volume_ratio=value)})
+    with pytest.raises(ValueError):
+        validate_rules(dict(RULES,stop_loss=112))
+    with pytest.raises(ValueError):
+        web.change({"action":"remove","code":"1234"})
+    assert previous == config_path.read_bytes()
 
-    @patch("src.scanner.ak")
-    def test_scan_stats_updated(self, mock_ak):
-        """扫描后统计数据应正确更新。"""
-        mock_ak.stock_zh_a_spot_em.return_value = _mock_market_df()
-        mock_ak.stock_zt_pool_em.return_value = pd.DataFrame()
-        mock_ak.stock_zt_pool_zbgc_em.return_value = pd.DataFrame()
 
-        scanner = self._make_scanner()
-        scanner.scan_once()
-
-        assert scanner.stats["scan_count"] == 1
-        assert scanner.stats["last_scan_time"] is not None
-        assert scanner.stats["last_stock_count"] == 1205  # 5 notable + 1200 filler
-
-    @patch("src.scanner.ak")
-    def test_limit_signals_on_third_scan(self, mock_ak):
-        """涨停/炸板信号在第 3 次扫描时检测（scan_count % 3 == 0）。"""
-        mock_ak.stock_zh_a_spot_em.return_value = _mock_market_df()
-        mock_ak.stock_zt_pool_em.return_value = _mock_zt_df()
-        mock_ak.stock_zt_pool_zbgc_em.return_value = _mock_zb_df()
-
-        scanner = self._make_scanner()
-        # 前两次扫描
-        scanner.scan_once()
-        scanner.scan_once()
-        # 第三次扫描应包含涨停/炸板检测
-        signals = scanner.scan_once()
-
-        all_types = [s.get("signal_type") for s in signals]
-        # 涨停或炸板信号应该在第 3 轮出现
-        has_limit = "涨停封板" in all_types or "涨停炸板" in all_types
-        # 不强制要求（取决于评分是否过阈值），但至少 scan_count 正确
-        assert scanner.stats["scan_count"] == 3
+def test_empty_fetch_activates_scanner_backoff(web):
+    with patch("src.quotes.quotes", return_value=[]) as fetch:
+        assert web.scanner.scan_once() == []
+        assert web.scanner.scan_once() == []
+        assert fetch.call_count == 1
+        assert web.scanner.stats["errors"] == 1

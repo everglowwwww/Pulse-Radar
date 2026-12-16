@@ -11,3 +11,10 @@ wheels/
 
 # Runtime output (logs, PID, status)
 output/
+
+# Personal watchlist, notification settings and local tools
+/config.json
+.env
+.env.*
+.DS_Store
+node_modules/

@@ -1,0 +1,12 @@
+/* Optional for the four-item Product & Interaction section in the V2 archive. */
+@media (min-width:761px) {
+  .works-wall [data-group="product"] .work-grid:has(> .work-tile:nth-child(4):last-child) {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media (min-width:1200px) {
+  .works-wall [data-group="product"] .work-grid:has(> .work-tile:nth-child(4):last-child) {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    column-gap:1.95%;
+  }
+}
