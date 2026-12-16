@@ -11,9 +11,9 @@
   <meta property="og:description" content="在分时图上查看自选股异动、核对提醒条件，再保存一次复盘。休市也能通过模拟行情体验。">
   <title>PulseRadar — 自选股异动提醒与复盘</title>
   <link rel="icon" href="../radar.svg">
-  <link rel="stylesheet" href="page.css">
+  <link rel="stylesheet" href="page.css?v=2">
   <link rel="stylesheet" href="pulse.css">
-  <script defer src="page.js"></script>
+  <script defer src="page.js?v=2"></script>
 </head>
 <body>
   <header>
@@ -58,22 +58,22 @@
         </div>
         <div class="tour">
           <div class="steps" role="group" aria-label="操作步骤">
-            <button aria-pressed="true" data-slide="rule"><em>01</em>设置条件<span>关注招商银行，把量比提醒设为 3.75 倍。</span></button>
-            <button aria-pressed="false" data-slide="alert"><em>02</em>收到提醒<span>点击「模拟异动」。14:36，分时图上出现橙色标记。</span></button>
-            <button aria-pressed="false" data-slide="reason"><em>03</em>查看原因<span>点击提醒，核对量比、触发时价格和最初的条件。</span></button>
-            <button aria-pressed="false" data-slide="feedback"><em>04</em>留下复盘<span>评价这次提醒，记下下次还想看的指标。</span></button>
+            <button aria-pressed="true" data-slide="rule" data-start="0"><em>01</em>设置条件<span>关注招商银行，把量比提醒设为 3.75 倍。</span></button>
+            <button aria-pressed="false" data-slide="alert" data-start="4.5"><em>02</em>收到提醒<span>14:36，分时图上出现橙色标记。</span></button>
+            <button aria-pressed="false" data-slide="reason" data-start="6"><em>03</em>查看原因<span>量比达到 4.12 倍，超过设定的提醒线。</span></button>
+            <button aria-pressed="false" data-slide="feedback" data-start="7.5"><em>04</em>留下复盘<span>评价这次提醒，记下下次还想看的指标。</span></button>
           </div>
           <div class="mount">
             <span class="apparatus pulse wide">
               <span class="housing">
                 <span class="work-screen">
                   <img class="showing" src="media/rule.jpg" alt="给招商银行设置 3.75 倍量比提醒">
-                  <video id="preview" muted playsinline preload="none" src="media/motion-reel.mp4" aria-label="样机内快速演示"></video>
+                  <video id="preview" muted loop playsinline preload="metadata" src="media/motion-reel.mp4" aria-label="样机内快速演示"></video>
                 </span>
                 <span class="engraving">PR &nbsp; / &nbsp; 01</span><i class="vents"></i><i class="indicator"></i>
               </span><span class="foot"></span>
             </span>
-            <div class="device-actions"><button id="preview-toggle">▶ 播放 12 秒预览</button>
+            <div class="device-actions"><button id="preview-toggle" aria-controls="preview">播放预览</button>
               <button id="expand" aria-label="放大当前界面">查看大图 ↗</button></div>
           </div>
         </div>
@@ -83,13 +83,13 @@
       <div>
         <p class="eyebrow">Try it</p>
         <h2>这一次，会提醒吗？</h2>
-        <p>14:36，招商银行的模拟量比达到 4.12 倍。<br>拖动提醒线，看看同一笔行情会怎样。</p>
+        <p>重放 14:36 的模拟行情，量比升至 4.12 倍。<br>拖动提醒线，看看同一笔行情会怎样。</p>
       </div>
       <div class="experiment">
-        <div class="reading"><span>模拟量比</span><span id="result" role="status"></span></div>
-        <strong>4.12 <small>倍</small></strong>
+        <div class="reading"><span>模拟量比</span><span id="result" role="status" aria-live="off"></span></div>
+        <strong><span id="ratio">4.12</span> <small>倍</small></strong>
         <div class="scale">
-          <div class="signal"></div>
+          <div class="signal" aria-hidden="true"></div>
           <input type="range" min="2" max="6" step=".01" value="3.75" id="threshold" aria-label="量比提醒阈值">
         </div>
         <div class="reading"><label for="threshold">提醒线 ≥ <output for="threshold">3.75</output> 倍</label><button id="reset">重置</button></div>
@@ -101,7 +101,7 @@
         <h2>看一遍，再亲手试试。</h2>
       </div>
       <div class="player">
-        <video controls playsinline preload="metadata" poster="media/alert.jpg" aria-label="从关注招商银行到保存复盘，模拟操作演示">
+        <video controls muted loop playsinline preload="metadata" poster="media/alert.jpg" aria-label="从关注招商银行到保存复盘，模拟操作演示">
           <source src="media/walkthrough.mp4" type="video/mp4">
           <track src="media/walkthrough.zh.vtt" kind="captions" label="简体中文" srclang="zh" default>
         </video>
@@ -121,7 +121,7 @@
       </div>
     </section>
     <section class="outro">
-      <img src="../radar.svg" width="48" height="48" alt="">
+      <div class="echo" aria-hidden="true"><img src="../radar.svg" width="48" height="48" alt=""></div>
       <h2>试着触发第一条提醒。</h2>
       <a class="pill" href="../index.html?portfolio=1&amp;demo=1#monitor">体验模拟版 <span aria-hidden="true">↗</span></a>
     </section>

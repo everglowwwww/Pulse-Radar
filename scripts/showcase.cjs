@@ -89,6 +89,71 @@ async function check(browser,width,height) {
   console.log('Passed',width)
   await p.close()
 }
+async function checkMotion(browser,width,height) {
+  const p=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference',
+    isMobile:width<768,hasTouch:width<768})
+  p.setDefaultTimeout(18000)
+  p.on('pageerror',e=>errors.push(String(e)))
+  p.on('response',r=>{if(r.status()>=400 || r.url().includes('/api/')) errors.push(r.url())})
+  const scroll=selector=>p.locator(selector).evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center'}))
+  // Clicking a sticky element via locator.click() can scroll a mobile page
+  // to its original document position. Tap the actual visible button instead.
+  const toggleMotion=async()=>{
+    const box=await p.locator('#motion').boundingBox()
+    const pointer=width<768?p.touchscreen.tap.bind(p.touchscreen):p.mouse.click.bind(p.mouse)
+    await pointer(box.x+box.width/2,box.y+box.height/2)
+  }
+  const waitForPlay=selector=>p.waitForFunction(s=>{
+    const v=document.querySelector(s)
+    return !v.paused && v.currentTime>.15 && v.muted && v.playsInline && v.loop
+  },selector)
+  const shot=async name=>{
+    if(!process.argv.includes('--motion-shots')) return
+    await p.waitForTimeout(1200)
+    await p.screenshot({path:'build/'+name+'-'+width+'.jpg',quality:91})
+  }
+  try {
+    await p.goto(base)
+    assert(await p.evaluate(()=>[...document.querySelectorAll('video')].every(v=>v.paused)))
+    await scroll('.tour')
+    await waitForPlay('#preview')
+    await shot('tour')
+    await p.waitForFunction(()=>document.querySelector('[data-slide="alert"]').getAttribute('aria-pressed')==='true')
+    await toggleMotion()
+    await p.waitForFunction(()=>document.body.classList.contains('paused') && document.querySelector('#preview').paused)
+    await toggleMotion()
+    await waitForPlay('#preview')
+    await p.locator('[data-slide="reason"]').click()
+    await p.waitForFunction(()=>document.querySelector('#preview').paused && document.querySelector('.work-screen img.showing')?.src.endsWith('reason.jpg'))
+    await p.locator('#preview-toggle').click()
+    await waitForPlay('#preview')
+    await scroll('.experiment')
+    await p.waitForFunction(()=>document.querySelector('#preview').paused && document.querySelector('.experiment').classList.contains('quiet'))
+    await shot('meter')
+    await p.waitForFunction(()=>document.querySelector('#ratio').textContent==='4.12')
+    assert.match(await p.innerText('#result'),/触发提醒/)
+    await p.locator('#threshold').fill('4.13')
+    assert.equal(await p.innerText('#result'),'未触发')
+    assert.equal(await p.locator('.replaying').count(),0)
+    await scroll('.player')
+    await waitForPlay('.player video')
+    await shot('player')
+    await scroll('.outro')
+    await p.waitForFunction(()=>document.querySelector('.player video').paused)
+    await shot('outro')
+    await scroll('.player')
+    await waitForPlay('.player video')
+    await p.locator('.player video').evaluate(v=>v.pause())
+    await p.waitForTimeout(150)
+    await scroll('#overview')
+    await p.waitForTimeout(300)
+    await scroll('.player')
+    await p.waitForTimeout(450)
+    assert(await p.locator('.player video').evaluate(v=>v.paused),'user pause lost on scroll')
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0)
+    console.log('Motion passed',width)
+  } finally { await p.close() }
+}
 async function devices(browser) {
   const p=await browser.newPage({viewport:{width:1600,height:1000},reducedMotion:'reduce'})
   await p.goto(pathToFileURL(path.resolve('web/showcase/index.html')).href)
@@ -140,6 +205,11 @@ async function recordDevice(p) {
 async function main() {
   const browser=await chromium.launch({channel:'chrome'})
   try {
+    if(verify) await Promise.all([checkMotion(browser,1440,900),checkMotion(browser,390,844)])
+    if(process.argv.includes('--motion-only')) {
+      assert.deepEqual(errors,[])
+      return
+    }
     for (const size of [[1440,900],[390,844],[320,640],[768,900],[1024,768],[1920,1080]]) await check(browser,...size)
     assert.deepEqual(errors,[])
     if (verify) {
