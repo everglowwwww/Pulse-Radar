@@ -39,7 +39,7 @@ PulseRadar 是一款 A 股自选股自动盯盘工具。先设好价格、涨速
 
 [在线体验](https://everglowwwww.github.io/Pulse-Radar/) 只使用模拟数据，休市时也能试用。添加招商银行，点击「模拟异动」，打开通知查看触发条件，再保存复盘。记录只保存在当前浏览器。
 
-运行 `python3 scripts/package_showcase.py` 可生成独立网页和展示素材包。详见[作品集交付与预览](docs/PORTFOLIO.md)和[素材说明](展示素材/素材说明.md)。
+运行 `python3 scripts/package_showcase.py` 可生成独立网页和展示素材包。详见[作品集交付与预览](docs/PORTFOLIO.md)、[素材说明](展示素材/素材说明.md)和[产品展示 SOP V2.0](docs/PRODUCT_SHOWCASE_SOP.md)。
 
 ## 本机 Web 界面
 
