@@ -47,7 +47,7 @@ h1 { font-size:clamp(60px,6.65vw,106px); letter-spacing:-.045em; font-weight:550
 #explore .eyebrow { color:#b1440b }
 .tour { display:grid; grid-template-columns: 27% 1fr; align-items:center; gap:3%; margin:55px 0 0 }
 .steps { margin-bottom:36px }
-.steps button { display:block; position:relative; border-top:1px solid #27231e30; font-size:21px; line-height:1.5; color:#716e69; font-weight:550; letter-spacing:-.02em; padding:16px 3px; width:100%; text-align:left; transition:color .4s }
+.steps button { display:block; position:relative; border-top:1px solid #27231e30; font-size:21px; line-height:1.5; color:#716e69; font-weight:550; letter-spacing:-.02em; padding:10px 3px; width:100%; text-align:left; transition:color .4s }
 .steps button::before { content:""; position:absolute; background:#f36714; height:2px; top:-1px; left:0; right:0; transform:scaleX(0); transform-origin:left }
 .steps button[aria-pressed=true]::before { transform:scaleX(var(--progress,1)) }
 .steps button:last-child { border-bottom:1px solid #27231e30 }
@@ -66,10 +66,15 @@ h1 { font-size:clamp(60px,6.65vw,106px); letter-spacing:-.045em; font-weight:550
 .mount { container-type:inline-size; display:grid; justify-items:center }
 .device-actions { display:flex; gap:26px; margin-top:48px; font-size:14px; color:#5a554d }
 .device-actions button:hover { color:#a23a00 }
-dialog { width:min(92vw,160vh,1600px); padding:0; border:none; background:transparent; overflow:visible }
-dialog::backdrop { background:#060606e8 }
+dialog { width:min(96vw,calc(160svh - 192px),1920px); padding:0; border:none; background:transparent; overflow:visible }
+dialog::backdrop { background:#060606f5 }
+dialog { max-height:none; max-width:none; color:#fff }
+.pager { position:absolute; top:calc(100% + 6px); width:100%; display:flex; gap:18px; align-items:center; justify-content:center }
+.pager span { font:14px ui-monospace,monospace }
+.pager button { height:44px; width:48px; font-size:24px }
+.pager button:hover { color:var(--orange) }
 dialog img { display:block; width:100%; border-radius:12px }
-dialog button { position:absolute; right:0; top:-42px; color:white; font-size:26px; width:40px; height:40px }
+dialog .close { position:absolute; right:0; top:-44px; color:white; font-size:26px; width:40px; height:40px }
 body:has(dialog[open]) { overflow:hidden }
 #experiment,#faq { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:6%; padding-block:138px; border-bottom:1px solid #ffffff24 }
 #experiment h2 { margin-bottom:18px }
@@ -95,7 +100,9 @@ input::-webkit-slider-thumb { -webkit-appearance:none; background:white; box-sha
 input::-moz-range-thumb { background:white; border:none; width:20px; height:20px; border-radius:50% }
 #reset:hover,details a { color:var(--orange) }
 #film { padding:115px 0; text-align:center }
-.player { max-width:1024px; margin:48px auto 26px; overflow:hidden; border:1px solid #333; border-radius:22px }
+#film-description { color:var(--muted) }
+#sound { color:var(--orange); font-size:14px; padding:10px 16px; margin-top:6px }
+.player { max-width:min(1024px,108svh); margin:48px auto 26px; overflow:hidden; border:1px solid #333; border-radius:22px }
 .player video { width:100%; display:block; aspect-ratio:16/10; object-fit:contain; background:#090909 }
 video::cue { font-size:80%; background:#000d; color:#fff }
 .versions { justify-content:center; gap:6px; font-size:14px }
@@ -152,15 +159,12 @@ body:is(.paused,.inactive) main *::after { animation-play-state:paused }
   .dial { width:136vw; min-width:780px }
   .tour,#experiment,#faq { grid-template-columns:100%; gap:30px; padding-block:72px }
   .tour { margin:0; padding-block:36px 0 }
-  .steps { display:grid; grid-template-columns:repeat(4,1fr); margin:0; position:relative; padding-bottom:64px }
+  .steps { display:grid; grid-template-columns:repeat(6,1fr); margin:0; position:relative; padding-bottom:64px }
   .steps.arrive { animation:enter .75s ease-out backwards }
   .steps.arrive button { animation:none }
   .steps button,.steps button:last-child { font-size:16px; text-align:center; border:0; border-bottom:1px solid #201e1b24; padding:12px 0 }
   .steps button,.steps button:last-child { position:static }
-  .steps button:before { top:48px; left:0; width:25%; right:auto }
-  .steps button:nth-child(2):before { left:25% }
-  .steps button:nth-child(3):before { left:50% }
-  .steps button:nth-child(4):before { left:75% }
+  .steps button:before { top:48px; width:calc(100% / 6); left:calc(var(--index) * 100% / 6); right:auto }
   .steps button:not([aria-pressed=true]) span { opacity:0; visibility:hidden }
   .steps button span { position:absolute; transition:opacity .35s; text-align:center; margin:0; left:0; right:0; top:calc(100% - 50px) }
   .steps em { display:none }
@@ -192,7 +196,7 @@ body:is(.paused,.inactive) main *::after { animation-play-state:paused }
   .experiment { padding:25px }
   .reading,#experiment p,details p { font-size:14px }
   .player { border-radius:10px; margin:26px auto 16px }
-  .versions button { font-size:13px; padding:8px 12px }
+  .versions button { font-size:13px; padding:8px 10px }
   #faq { gap:12px }
   summary { font-size:16px; padding:15px 0 }
   .outro { padding:78px 0 }

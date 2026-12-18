@@ -2,26 +2,77 @@
   "slug": "pulse",
   "device": "pulse",
   "name": "PulseRadar",
-  "category": "自选股异动与复盘",
-  "en": "Market Alerts",
-  "cover": "pulse/1",
-  "note": "盯盘时，我只想知道自己关心的变化有没有发生。我把原本在命令行运行的行情 Skill 做成了监控台。先设条件，收到提醒后对照分时图和触发数值，再记下这次提醒有没有用。休市时也可以用模拟行情试一遍。",
+  "category": "自选股自动盯盘",
+  "en": "Watchlist Monitor",
+  "cover": "pulse/watch/1",
+  "note": "一款自选股自动盯盘工具。以前工作时，我总要切回行情窗口看一眼。现在设好提醒条件，PulseRadar 就会定时检查自选股。收到提醒时，哪只股票、哪个指标越了线，一眼就能看清。",
   "films": [
-    { "title": "快速预览", "duration": "12s", "file": "pulse/motion-reel.mp4" },
-    { "title": "操作演示", "duration": "42s", "file": "pulse/walkthrough.mp4", "captions": "pulse/walkthrough.zh.vtt" }
+    {
+      "title": "看一眼",
+      "duration": "00:18",
+      "file": "pulse/watch/film.mp4",
+      "inline": true,
+      "sound": true
+    },
+    {
+      "title": "完整演示",
+      "duration": "00:42",
+      "file": "pulse/walkthrough.mp4",
+      "captions": "pulse/walkthrough.zh.vtt",
+      "showCaptions": true
+    }
   ],
   "links": [
-    ["产品展示页", "https://everglowwwww.github.io/Pulse-Radar/showcase/", "showcase"],
-    ["在线体验", "https://everglowwwww.github.io/Pulse-Radar/"],
-    ["GitHub", "https://github.com/everglowwwww/Pulse-Radar"]
+    [
+      "产品展示页",
+      "https://everglowwwww.github.io/Pulse-Radar/showcase/",
+      "showcase"
+    ],
+    [
+      "模拟体验",
+      "https://everglowwwww.github.io/Pulse-Radar/"
+    ],
+    [
+      "GitHub",
+      "https://github.com/everglowwwww/Pulse-Radar"
+    ]
   ],
   "chapters": [
-    { "title": "产品首页", "file": "pulse/1", "width": 1440, "height": 900 },
-    { "title": "盘中雷达", "file": "pulse/2", "width": 1600, "height": 900 },
-    { "title": "设置量比", "file": "pulse/3", "width": 1600, "height": 900 },
-    { "title": "异动提醒", "file": "pulse/4", "width": 1600, "height": 900 },
-    { "title": "触发原因", "file": "pulse/5", "width": 1600, "height": 900 },
-    { "title": "复盘反馈", "file": "pulse/6", "width": 1600, "height": 900 },
-    { "title": "我的复盘", "file": "pulse/7", "width": 1600, "height": 900 }
+    {
+      "title": "自动盯盘",
+      "file": "pulse/watch/1",
+      "width": 1920,
+      "height": 1200
+    },
+    {
+      "title": "设定提醒",
+      "file": "pulse/watch/2",
+      "width": 1920,
+      "height": 1200
+    },
+    {
+      "title": "专心画图",
+      "file": "pulse/watch/3",
+      "width": 1920,
+      "height": 1200
+    },
+    {
+      "title": "量比越线",
+      "file": "pulse/watch/4",
+      "width": 1920,
+      "height": 1200
+    },
+    {
+      "title": "收到提醒",
+      "file": "pulse/watch/5",
+      "width": 1920,
+      "height": 1200
+    },
+    {
+      "title": "继续工作",
+      "file": "pulse/watch/6",
+      "width": 1920,
+      "height": 1200
+    }
   ]
 }

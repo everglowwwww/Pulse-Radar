@@ -1,19 +1,45 @@
 <h1 align="center">PulseRadar</h1>
-<p align="center">自选股有异动，再看一眼。<br>Watchlist alerts and review for A-shares.</p>
+<p align="center">你忙你的，我来盯盘。<br>Automatic watchlist monitoring and alerts for A-shares.</p>
 <p align="center">
   <a href="https://everglowwwww.github.io/Pulse-Radar/showcase/">产品介绍</a> ·
   <a href="https://everglowwwww.github.io/Pulse-Radar/">在线模拟体验</a> ·
-  <a href="web/showcase/media/walkthrough.mp4">42 秒演示</a> ·
-  <a href="展示素材/">展示素材</a>
+  <a href="https://everglowwwww.github.io/Pulse-Radar/showcase/#film">18 秒宣传片</a> ·
+  <a href="展示素材/图集/总览.jpg">六张作品图</a> ·
+  <a href="https://everglowwwww.github.io/Pulse-Radar/showcase/media/walkthrough.mp4">42 秒实录</a>
 </p>
 
-[![PulseRadar 产品介绍页](web/showcase/media/cover.jpg)](https://everglowwwww.github.io/Pulse-Radar/showcase/)
+[![PulseRadar 自选股自动盯盘](web/showcase/media/watch/1.webp)](https://everglowwwww.github.io/Pulse-Radar/showcase/)
 
-## 产品介绍与作品集
+## 你忙你的，我来盯盘。
 
-[产品介绍页](https://everglowwwww.github.io/Pulse-Radar/showcase/) 包含可切换界面的监视器样机、可拖动的量比阈值和操作影片。[在线体验](https://everglowwwww.github.io/Pulse-Radar/) 只使用模拟数据，休市时也能试用。点击「模拟异动」后，在通知里查看触发条件，再保存复盘。数据只保存在当前浏览器。
+PulseRadar 是一款 A 股自选股自动盯盘工具。先设好价格、涨速或量比条件，它会在交易时段定时检查行情。收到提醒，看一眼就知道哪只股票、哪个指标越了线。忙完了，还能回到分时图上查看当时的记录。
 
-运行 `python3 scripts/package_showcase.py` 可生成独立网页和素材包，详见[作品集交付与预览](docs/PORTFOLIO.md)和[素材说明](展示素材/素材说明.md)。
+### 《看一眼》 · 我在画这条线，它在盯另一条。
+
+在这次模拟中，我给招商银行设了 3.75 倍的量比提醒，接着画美术馆的檐口。14:36，量比升到 4.12 倍。看完提醒，我接着画完刚才那一笔。
+
+[![从画图到量比越线，再到收到提醒的模拟片段](展示素材/动图/项目预览.gif)](https://everglowwwww.github.io/Pulse-Radar/showcase/#film)
+
+[观看有声宣传片](https://everglowwwww.github.io/Pulse-Radar/showcase/#film) · [高清 MP4](展示素材/视频/看一眼-18秒.mp4) · [浏览六张作品图](https://everglowwwww.github.io/Pulse-Radar/showcase/#explore)
+
+<details>
+<summary>展开图集 · 点击图片查看 1920 × 1200 原图</summary>
+
+| 01　自动盯盘 | 02　设定提醒 |
+| --- | --- |
+| [![雷达](web/showcase/media/watch/1.webp)](展示素材/图集/1.png) | [![设定量比 3.75 倍](web/showcase/media/watch/2.webp)](展示素材/图集/2.png) |
+| 03　专心画图 | 04　量比越线 |
+| [![画出檐口](web/showcase/media/watch/3.webp)](展示素材/图集/3.png) | [![量比达到 4.12 倍](web/showcase/media/watch/4.webp)](展示素材/图集/4.png) |
+| 05　收到提醒 | 06　继续工作 |
+| [![模拟提醒](web/showcase/media/watch/5.webp)](展示素材/图集/5.png) | [![完成美术馆模型](web/showcase/media/watch/6.webp)](展示素材/图集/6.png) |
+
+</details>
+
+影片中的绘图与通知为视觉演绎。[操作实录](https://everglowwwww.github.io/Pulse-Radar/showcase/media/walkthrough.mp4)展示模拟版的站内提醒与复盘流程，介绍页播放器可切换至带中文字幕的版本。
+
+[在线体验](https://everglowwwww.github.io/Pulse-Radar/) 只使用模拟数据，休市时也能试用。添加招商银行，点击「模拟异动」，打开通知查看触发条件，再保存复盘。记录只保存在当前浏览器。
+
+运行 `python3 scripts/package_showcase.py` 可生成独立网页和展示素材包。详见[作品集交付与预览](docs/PORTFOLIO.md)和[素材说明](展示素材/素材说明.md)。
 
 ## 本机 Web 界面
 
@@ -37,15 +63,13 @@ uv run python -m src.main web
 
 ## Python 监控工具
 
-> 像一个经验丰富的操盘手坐在你旁边，平时安静不打扰，一有异动立刻拍你肩膀：「这个值得看一眼」。
-
-PulseRadar 是一个**自选股实时行情监控工具**，通过腾讯财经 API 拉取自选股实时数据，进行多维度异动信号检测和买点分析，并通过桌面通知推送行情播报。交易时间内每 5 分钟自动扫描一次，收盘后自动停止。
+独立后台进程按设定的间隔检查自选股，记录异动，也支持周期行情播报。示例配置每 5 分钟扫描一轮。桌面通知依赖本机环境与系统权限，真实交易时段的送达情况仍待验收。
 
 ## 核心能力
 
-**实时行情拉取** — 通过腾讯财经 API（`qt.gtimg.cn`）获取自选股实时行情，包括价格、涨跌幅、成交量、成交额、量比、换手率、市盈率、市净率等完整字段。5 只自选股仅需 1 次 HTTP 请求，耗时 < 1 秒。
+**行情获取**　通过腾讯财经接口（`qt.gtimg.cn`）批量获取自选股的价格、涨跌幅、成交量、成交额、量比和换手率等指标。
 
-**多维度异动信号检测** — 不是简单看涨幅，而是综合多个维度的信号融合：
+**异动检测**　按配置检查多种信号。
 
 - 涨速异动：涨速 > 2%/min 且量比 > 1.5（排除缩量假突破）
 - 量比突变：突然放量（量比 > 3），捕捉资金异动的早期信号
@@ -218,7 +242,7 @@ PulseRadar 的核心逻辑（数据拉取、信号检测、行情分析）完全
 
 ## 免责声明
 
-本工具仅供个人学习和研究使用。所有推送信号均为 AI 分析结果，**不构成任何投资建议**。股市有风险，投资需谨慎。数据来源为公开免费接口，请遵守相关服务条款，控制请求频率。
+本工具仅供个人学习和研究使用。提醒反映当时的指标和检测规则，**不构成任何投资建议**。股市有风险，投资需谨慎。数据来源为公开免费接口，请遵守相关服务条款，控制请求频率。
 
 ## License
 

@@ -3,9 +3,6 @@ const { chromium }=require('playwright')
 const fs=require('node:fs')
 const path=require('node:path')
 const { pathToFileURL }=require('node:url')
-const { spawn,execFileSync }=require('node:child_process')
-const { once }=require('node:events')
-const sharp=require('sharp')
 const assert=require('node:assert/strict')
 const base=process.env.SHOWCASE_URL || 'http://127.0.0.1:4174/showcase/'
 const output='展示素材/图片/'
@@ -39,11 +36,15 @@ async function check(browser,width,height) {
   await click('#motion')
   assert.equal(await p.locator('#motion').getAttribute('aria-label'),'暂停动效')
   await click('#motion')
-  for(const step of ['alert','reason','feedback','rule']) {
+  for(const step of [2,3,4,5,6,1]) {
     await click(`[data-slide="${step}"]`)
     await click('#expand')
-    assert((await p.locator('dialog[open] img').getAttribute('src')).endsWith(step+'.jpg'))
-    await click('dialog button')
+    assert((await p.locator('dialog[open] img').getAttribute('src')).endsWith('watch/'+step+'.webp'))
+    await p.locator('dialog img').evaluate(i=>i.decode())
+    await click('.pager button:last-child')
+    assert((await p.locator('dialog img').getAttribute('src')).endsWith((step%6+1)+'.webp'))
+    await p.keyboard.press('ArrowLeft')
+    await click('dialog .close')
   }
   const range=p.locator('#threshold')
   for(const [value,text] of [['4.12','● 触发提醒'],['4.13','未触发']]) {
@@ -59,13 +60,23 @@ async function check(browser,width,height) {
     await p.waitForFunction(()=>document.querySelector('#preview').currentTime>0)
     await click('#preview-toggle')
     assert(await p.locator('#preview').evaluate(v=>v.paused))
-    for(const [id,length] of [['motion-reel',12],['walkthrough',42]]) {
+    for(const [id,length] of [['watch/film',18],['walkthrough',42]]) {
       await click(`[data-film="${id}"]`)
       await p.waitForFunction(()=>document.querySelector('.player video').currentTime>0)
+      if(length===18) {
+        await click('#sound')
+        assert(!await p.locator('.player video').evaluate(v=>v.muted))
+        await click('#sound')
+      }
       const duration=await p.locator('.player video').evaluate(v=>{v.pause();return v.duration})
       assert(Math.abs(duration-length)<.1,'duration '+duration)
     }
     await p.waitForFunction(()=>document.querySelector('.player video').textTracks[0]?.cues?.length===10)
+    await click('.watch')
+    await p.waitForFunction(()=>{
+      const v=document.querySelector('.player video')
+      return v.duration===18 && v.currentTime>0 && !v.muted && !v.textTracks.length
+    })
   }
   await click('.intro .pill')
   await p.waitForSelector('.marker')
@@ -120,13 +131,13 @@ async function checkMotion(browser,width,height) {
     await scroll('.tour')
     await waitForPlay('#preview')
     await shot('tour')
-    await p.waitForFunction(()=>document.querySelector('[data-slide="alert"]').getAttribute('aria-pressed')==='true')
+    await p.waitForFunction(()=>document.querySelector('[data-slide="3"]').getAttribute('aria-pressed')==='true')
     await toggleMotion()
     await p.waitForFunction(()=>document.body.classList.contains('paused') && document.querySelector('#preview').paused)
     await toggleMotion()
     await waitForPlay('#preview')
-    await p.locator('[data-slide="reason"]').click()
-    await p.waitForFunction(()=>document.querySelector('#preview').paused && document.querySelector('.work-screen img.showing')?.src.endsWith('reason.jpg'))
+    await p.locator('[data-slide="4"]').click()
+    await p.waitForFunction(()=>document.querySelector('#preview').paused && document.querySelector('.work-screen img.showing')?.src.endsWith('watch/4.webp'))
     await p.locator('#preview-toggle').click()
     await waitForPlay('#preview')
     await scroll('.experiment')
@@ -164,9 +175,9 @@ async function devices(browser) {
     document.body.replaceChildren(shell)
     document.body.style.cssText='display:grid;place-items:center;container-type:inline-size;height:100vh;background:radial-gradient(ellipse at 35% 25%,#f5f2ea,#e5e0d6)'
   })
-  for(const [name,w,src] of [['项目封面',1600,'alert'],['样机-监控台',1230,'monitor'],['样机-异动原因',1230,'reason'],['样机-首屏',1230,'cover']]) {
+  for(const [name,w,src] of [['项目封面',1600,'watch/5.webp'],['样机-监控台',1230,'monitor.jpg'],['样机-异动原因',1230,'reason.jpg'],['样机-首屏',1230,'watch/1.webp']]) {
     await p.setViewportSize({width:w,height:1000})
-    await p.locator('.work-screen img').evaluate(async(img,url)=>{img.src=url;await img.decode()},'media/'+src+'.jpg')
+    await p.locator('.work-screen img').evaluate(async(img,url)=>{img.src=url;await img.decode()},'media/'+src)
     await p.locator('.apparatus').evaluate((el,width)=>{
       // Scale the whole instrument and its internal cqw dimensions together.
       el.style.width='87cqw'
@@ -174,35 +185,7 @@ async function devices(browser) {
     },w)
     await p.screenshot({path:output+name+'.jpg',quality:96})
   }
-  if (process.argv.includes('--movie')) await recordDevice(p)
   await p.close()
-}
-async function recordDevice(p) {
-  fs.mkdirSync('展示素材/视频',{recursive:true})
-  const ff=process.env.FFMPEG || execFileSync('.venv/bin/python',['-c','import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())'],{encoding:'utf8'}).trim()
-  const encoder=spawn(ff,['-v','error','-y','-f','image2pipe','-framerate','20','-vcodec','mjpeg','-i','pipe:0',
-    '-an','-c:v','libx264','-pix_fmt','yuv420p','-preset','fast','-crf','16','-movflags','+faststart','展示素材/视频/样机演示-12秒.mp4'],
-    {stdio:['pipe','ignore','inherit']})
-  const done=once(encoder,'close')
-  try {
-    await p.setViewportSize({width:1440,height:1080})
-    await p.evaluate(()=>{
-      document.querySelector('.work-screen img').remove()
-      const video=document.querySelector('#preview')
-      video.className='showing'
-      video.load()
-    })
-    await p.waitForFunction(()=>document.querySelector('#preview').readyState>=2)
-    for(let i=0;i<240;i++) {
-      await p.locator('#preview').evaluate((v,t)=>new Promise(resolve=>{
-        v.onseeked=()=>resolve()
-        v.currentTime=t
-      }),i/20+.01)
-      const frame=await p.screenshot({type:'jpeg',quality:94})
-      if(!encoder.stdin.write(frame)) await once(encoder.stdin,'drain')
-    }
-  } finally { encoder.stdin.end() }
-  assert.equal((await done)[0],0)
 }
 async function main() {
   const browser=await chromium.launch({channel:'chrome'})
@@ -223,12 +206,6 @@ async function main() {
       assert.equal(await p.evaluate(()=>typeof Live),'undefined')
       assert.deepEqual(errors,[])
       return
-    }
-    fs.copyFileSync(output+'产品介绍页-桌面.jpg','web/showcase/media/cover.jpg')
-    const destination='展示素材/作品集接入/pulse/'
-    fs.mkdirSync(destination,{recursive:true})
-    for(const [i,image] of ['cover','monitor','rule','alert','reason','feedback','review'].entries()){
-      await sharp('web/showcase/media/'+image+'.jpg').webp({quality:92}).toFile(destination+(i+1)+'.webp')
     }
     await devices(browser)
     assert.deepEqual(errors,[])

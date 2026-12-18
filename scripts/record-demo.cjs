@@ -13,7 +13,7 @@ const seconds = 42
 const entry = pathToFileURL(path.resolve('web/index.html')).href+'?demo=1&portfolio=1#monitor'
 const note = '放量提醒有用，下次一起看五分钟涨幅。'
 const errors = []
-for (const folder of [media,tmp,images,'展示素材/动图']) fs.mkdirSync(folder,{recursive:true})
+for (const folder of [media,tmp,images]) fs.mkdirSync(folder,{recursive:true})
 
 async function capture(browser, mode) {
   const movie = mode === 'film', phone = mode === 'phone'
@@ -125,14 +125,8 @@ function render() {
     assert.equal(res.status,0)
   }
   const film=media+'/walkthrough.mp4'
-  const reel=media+'/motion-reel.mp4'
   const h264=['-an','-c:v','libx264','-crf','16','-preset','fast','-pix_fmt','yuv420p','-movflags','+faststart']
   run('-framerate',String(fps),'-i',tmp+'/%d.jpg','-frames:v',String(seconds*fps),...h264,film)
-  // Keep the scene readable. Jump over pauses, retain real clicks and the final result.
-  const cuts=[1,5.3,8.5,14.2,19,31,35.8,38.3]
-  const clips=cuts.map((t,i)=>`[0:v]trim=start=${t}:duration=1.5,setpts=PTS-STARTPTS[v${i}]`).join(';')
-  run('-i',film,'-filter_complex',clips+';'+cuts.map((_,i)=>`[v${i}]`).join('')+'concat=n=8:v=1:a=0,scale=1280:800:flags=lanczos',...h264,reel)
-  run('-ss','2.5','-t','4','-i',reel,'-filter_complex','fps=10,scale=560:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer','-loop','0','展示素材/动图/项目预览.gif')
 }
 async function main() {
   if(!process.argv.includes('--encode-only')) {

@@ -27,7 +27,7 @@ async function main() {
         const needle='const projects = workGroups.flatMap'
         assert(js.includes(needle))
         return route.fulfill({contentType:'text/javascript',body:js.replace(needle,
-          'workGroups[0].items.splice(1,0,'+JSON.stringify(project)+');\n'+needle)})
+          "Object.assign(workGroups.flatMap(g=>g.items).find(p=>p.slug==='pulse'),"+JSON.stringify(project)+');\n'+needle)})
       }
       if(file==='styles/mockups.css') {
         const original=fs.readFileSync(path.join(root,file),'utf8')
@@ -37,7 +37,7 @@ async function main() {
       let local=path.join(root,file)
       if(file.startsWith(media)) {
         const name=file.slice(media.length)
-        local=(name.endsWith('.webp')?'展示素材/作品集接入/pulse/':'web/showcase/media/')+name
+        local='web/showcase/media/'+name
       }
       if(file.startsWith('pulse/')) local='dist/'+file
       return fs.existsSync(local) ? route.fulfill({path:local}) : route.fulfill({status:404})

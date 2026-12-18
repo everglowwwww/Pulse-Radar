@@ -92,7 +92,9 @@ $('#motion').onclick=()=>{ paused=!paused;sync() }
 reduced.addEventListener('change',()=>{ paused=reduced.matches;sync() })
 document.addEventListener('visibilitychange',sync)
 lightbox.onclose=sync
-lightbox.onclick=()=>lightbox.close()
+lightbox.onclick=e=>{
+  if(e.target===lightbox || e.target.closest('.close')) lightbox.close()
+}
 
 // Both films start muted when visible. Remember an explicit pause across scrolling.
 // Manual play remains available with automatic motion disabled.
@@ -124,14 +126,18 @@ const preview=$('#preview')
 const reel=playback(preview)
 const toggle=$('#preview-toggle')
 const steps=$$('.steps button')
-const starts=steps.map(step=>Number(step.dataset.start))
+const starts=steps.map((step,i)=>{
+  step.style.setProperty('--index', i)
+  return Number(step.dataset.start)
+})
 let current=0, reelFrame
 function selectStep(index) {
+  steps[current].style.removeProperty('--progress')
   steps[current].setAttribute('aria-pressed','false')
   current=index
   const step=steps[index]
   step.setAttribute('aria-pressed','true')
-  screenImage.src='media/'+step.dataset.slide+'.jpg'
+  screenImage.src='media/watch/'+step.dataset.slide+'.webp'
   screenImage.alt=step.querySelector('span').textContent
 }
 function followReel() {
@@ -168,11 +174,28 @@ steps.forEach((step,i)=>step.onclick=()=>{
   preview.classList.remove('showing')
   screenImage.classList.add('showing')
 })
+function showLarge(i) {
+  const step=steps[(i+steps.length)%steps.length]
+  $('dialog img').src='media/watch/'+step.dataset.slide+'.webp'
+  $('dialog img').alt=step.querySelector('span').textContent
+  $('.pager span').textContent=step.dataset.slide+' / '+steps.length
+  return Number(step.dataset.slide)-1
+}
+let enlarged=0
 $('#expand').onclick=()=>{
-  $('dialog img').src=screenImage.src
-  $('dialog img').alt=screenImage.alt
+  enlarged=showLarge(current)
   lightbox.showModal()
   sync()
+}
+function advance(delta) {
+  enlarged=showLarge(enlarged+delta)
+  steps[enlarged].click()
+}
+$('.pager button:first-child').onclick=()=>advance(-1)
+$('.pager button:last-child').onclick=()=>advance(1)
+lightbox.onkeydown=e=>{
+  if(e.key==='ArrowLeft') advance(-1)
+  if(e.key==='ArrowRight') advance(1)
 }
 
 // Replay the simulated ratio against a fixed line. The first user interaction
@@ -234,22 +257,44 @@ inView(meter,visible=>{ meterVisible=visible;updateMeter() })
 const player=$('.player video')
 const filmControl=playback(player)
 const films=$$('.versions button')
-for(const option of films) option.onclick=()=>{
-  if(option.getAttribute('aria-pressed')==='false') {
-    films.forEach(el=>el.setAttribute('aria-pressed',String(el===option)))
-    const film=option.dataset.film
-    player.querySelector('source').src='media/'+film+'.mp4'
-    player.querySelector('track')?.remove()
-    if(film==='walkthrough') {
-      const track=document.createElement('track')
-      Object.assign(track,{kind:'captions',src:'media/walkthrough.zh.vtt',srclang:'zh',label:'简体中文',default:true})
-      player.appendChild(track)
-    }
-    player.load()
+const sound=$('#sound')
+function chooseFilm(option) {
+  if(option.getAttribute('aria-pressed')==='true') return
+  films.forEach(el=>el.setAttribute('aria-pressed',String(el===option)))
+  const film=option.dataset.film
+  const demo=film==='walkthrough'
+  $('.versions').style.setProperty('--played',0)
+  $('#film-description').textContent=demo?'从设定提醒到保存复盘 · 模拟版操作实录，附中文字幕':'《看一眼》 · 模拟行情与工作场景演绎'
+  sound.hidden=demo
+  player.muted=true
+  player.poster=demo?'media/alert.jpg':'media/watch/1.webp'
+  player.setAttribute('aria-label',demo?'从关注招商银行到保存复盘，模拟操作演示':'看一眼，18 秒有声宣传片')
+  player.querySelector('source').src='media/'+film+'.mp4'
+  player.querySelector('track')?.remove()
+  if(demo) {
+    const track=document.createElement('track')
+    Object.assign(track,{kind:'captions',src:'media/walkthrough.zh.vtt',srclang:'zh',label:'简体中文',default:true})
+    player.appendChild(track)
   }
+  player.load()
+}
+for(const option of films) option.onclick=()=>{
+  chooseFilm(option)
   filmControl.play()
 }
-$('.watch').onclick=filmControl.play
+player.onvolumechange=()=>{sound.textContent=player.muted || !player.volume?'开启声音':'静音'}
+sound.onclick=()=>{
+  const enable=player.muted || !player.volume
+  if(!player.volume) player.volume=1
+  player.muted=!enable
+  if(enable) filmControl.play()
+}
+$('.watch').onclick=()=>{
+  chooseFilm(films[0])
+  player.currentTime=0
+  player.muted=false
+  filmControl.play()
+}
 player.ontimeupdate=()=>{
   if(player.duration) $('.versions').style.setProperty('--played',player.currentTime/player.duration)
 }
