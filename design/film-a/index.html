@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseRadar · 看一眼</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d0d0f;color:#f7f5f0;font:15px/1.5 "Helvetica Neue","PingFang SC",sans-serif}
+main{width:min(94vw,1540px);margin:auto;display:flex;min-height:100svh;align-items:center;justify-content:center;flex-direction:column;padding:22px 0;gap:18px}
+header,footer,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer{width:100%;justify-content:space-between}
+h1{font-size:22px;letter-spacing:-1px;margin:0}h1 span{margin-left:14px;color:#ff7a24;letter-spacing:.08em;font-size:16px;font-weight:500}
+button,a{cursor:pointer;font:inherit;font-size:14px;text-decoration:none;color:#f6f4f2;background:#252528;min-height:40px;border:0;border-radius:22px;padding:9px 16px}
+button:hover,a:hover{background:#37373a}button[aria-pressed=true]{color:#161615;background:#faf6f0}#speed[aria-pressed=true]{background:#ff7b25}button:focus-visible,a:focus-visible{outline:2px solid #ff791c}
+video{display:block;background:#080808;width:min(100%,114vh);aspect-ratio:16 / 10;object-fit:contain}
+small{font-size:13px;color:#aaa9a7}time{font:13px Menlo,monospace;color:#ff9c5c;margin-right:10px}
+@media(max-width:690px){main{width:100%}header,footer{padding:0 15px;gap:13px}button,a{font-size:13px;padding:8px 12px}nav{gap:6px}small{font-size:12px}}
+</style>
+<main>
+<header><h1>PulseRadar<span>看一眼</span></h1><nav aria-label="循环范围">
+<button aria-pressed="true">全片循环</button><button aria-pressed="false">檐口 → 量比</button><button aria-pressed="false">量比 → 提醒</button></nav></header>
+<video playsinline controls preload="metadata" loop poster="封面.jpg" src="PulseRadar-看一眼-16s.mp4"></video>
+<footer><small><time>00.00 / 16 s</time>模拟行情与画面演绎 · 原创立体声</small>
+<nav><button id="speed" aria-pressed="false">半速回看</button><a href="PulseRadar-看一眼-web.mp4">轻量版 ↗</a></nav></footer>
+</main>
+<script>
+const video=document.querySelector('video'),buttons=[...document.querySelectorAll('header button')],speed=document.querySelector('#speed')
+const ranges=[[0,16],[4.9,8.99],[8.48,11.45]]
+let current=0
+function segment(i){
+ current=i
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ video.currentTime=ranges[i][0]
+ video.play()
+}
+buttons.forEach((button,i)=>button.onclick=()=>segment(i))
+speed.onclick=()=>{
+ const half=video.playbackRate===1
+ video.playbackRate=half?.5:1
+ speed.setAttribute('aria-pressed',String(half))
+ speed.textContent=half?'恢复原速':'半速回看'
+ video.play()
+}
+function tick(){
+ const t=video.currentTime
+ document.querySelector('time').textContent=t.toFixed(2).padStart(5,'0')+' / 16 s'
+ if(current&&!video.paused&&!video.seeking&&(t>=ranges[current][1]||t<ranges[current][0]-.1))video.currentTime=ranges[current][0]
+ requestAnimationFrame(tick)
+}
+tick()
+</script>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseRadar · 看一眼</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101011;color:#f5f4f1;font:15px "Helvetica Neue","PingFang SC",sans-serif}main{margin:auto;max-width:1540px;width:92vw;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:19px;padding:26px 0}header,footer,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{width:100%;justify-content:space-between}h1{font-size:21px;letter-spacing:-.7px;margin:0}h1 span{color:#ff7921;margin-left:14px;font-size:15px;font-weight:450;letter-spacing:.13em}button,a{font:inherit;color:inherit;cursor:pointer;padding:9px 16px;background:#252526;border:0;border-radius:22px;text-decoration:none}button:hover,a:hover{background:#39393a}button[aria-pressed=true]{color:#161614;background:#f6f5f1}#compare[aria-pressed=true]{background:#ff812c}figure{margin:0;width:100%;display:grid;place-items:center;touch-action:pan-y}img{width:100%;height:min(73svh,57.5vw);object-fit:contain}p{margin:0;color:#a8a7a3;font-size:13px;line-height:1.65}small{color:#ff7921;font:14px Menlo,monospace}#original{background:transparent;color:#ccc;padding:9px 0 9px 7px}button:focus-visible,a:focus-visible{outline:2px solid #ff7921}@media(max-width:620px){main{gap:20px;width:96vw}header,footer{padding:0 10px}header{gap:15px}nav{gap:6px}button,a{font-size:13px;padding:8px 10px}img{height:60vw}p{max-width:28ch}}
+</style>
+<main>
+<header><h1>PulseRadar<span>看一眼</span></h1><nav><button>01 雷达</button><button>02 越线</button><button>03 提醒</button></nav></header>
+<figure><img alt="" draggable="false"></figure>
+<footer><p><small></small>　模拟行情 · 画面演绎</p><div><button id="compare" aria-pressed="false">对照初稿</button><a id="original" target="_blank" rel="noopener">查看原图 ↗</a></div></footer>
+</main>
+<script>
+const buttons=[...document.querySelectorAll('nav button')],img=document.querySelector('img'),compare=document.querySelector('#compare')
+let active=0,old=false,x
+function show(n,version=false){
+ active=(n+3)%3;old=version
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===active))
+ document.querySelector('small').textContent=old?'初稿':'精制版'
+ compare.setAttribute('aria-pressed',old);compare.textContent=old?'回到新版':'对照初稿'
+ img.alt=buttons[active].textContent;img.src=(old?'v1/':'')+(active+1)+'.webp'
+ document.querySelector('#original').href=old?img.src:(active+1)+'.png'
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i))
+compare.onclick=()=>show(active,!old)
+document.onkeydown=e=>{if(e.key==='ArrowLeft')show(active-1);if(e.key==='ArrowRight')show(active+1)}
+img.ontouchstart=e=>x=e.touches[0].clientX
+img.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>44)show(active+(dx>0?-1:1))}
+show(0)
+</script></html>

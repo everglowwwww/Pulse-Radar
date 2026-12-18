@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>PulseRadar · 看一眼</title>
+<style>
+* {box-sizing:border-box}
+body{margin:0;background:#101012;font-family:"Helvetica Neue","PingFang SC",sans-serif;color:#f8f8f6;-webkit-font-smoothing:antialiased}
+section{position:relative;width:1920px;height:1200px;overflow:hidden;isolation:isolate}
+section>svg{position:absolute;inset:0}
+.brand{letter-spacing:-.062em;font-weight:650}
+.mono{font-family:"SF Mono",Menlo,monospace;font-weight:400;font-variant-numeric:tabular-nums}
+#dial{background:#0c0c0e}
+#dial:before{content:"";position:absolute;inset:0 -105px 0 105px;background:url(plates/dial.png) 0 0/100% 100%;mask-image:linear-gradient(90deg,transparent,#000 20%);z-index:-1}
+#dial header{position:absolute;left:123px;top:430px}
+#dial img{width:96px;display:block;margin-left:1px}
+#dial h1{margin:26px 0 26px -5px;line-height:1.07;font-size:124px}
+#dial p{margin:0 0 0 5px;color:#e4e2df;font-size:47px;letter-spacing:4px;font-weight:450}
+#edge{background:url(plates/edge.png) center/100% 100%}
+#edge header{position:absolute;top:229px;left:130px}
+.stock{display:flex;gap:28px;align-items:center;font-size:57px;font-weight:550;letter-spacing:.01em}
+.stock .mono{font-size:34px;letter-spacing:1px;color:#aaa8a3}
+.reading{display:flex;align-items:baseline;gap:42px;margin:21px 0 0 -9px;line-height:1}
+.reading strong{font-size:216px;letter-spacing:-.067em;font-weight:500;font-variant-numeric:tabular-nums}
+.reading strong span{font-size:139px;letter-spacing:-6px;margin-left:13px;font-weight:350;color:#ff771e}
+.reading small{font-weight:450;font-size:50px;color:#e5e2df}
+.mark{position:absolute;right:106px;bottom:77px;display:flex;align-items:center;gap:18px;color:#b4b1ad;font-size:27px;letter-spacing:2px;font-weight:450}
+.mark:before{content:'';height:1.5px;width:51px;background:currentColor;opacity:.74}
+#paper{background:url(plates/paper.png) center/100% 100%;color:#1e1e1c}
+#paper .mark{color:#6e6861}
+.notice{position:absolute;left:1004px;top:385px;width:826px;border-radius:42px;
+padding:40px 48px 47px;background:linear-gradient(141deg,#fffefdde,#fffdfa80 56%,#fdfbf78c);
+border:2px solid #fffdfbc9;backdrop-filter:blur(24px);
+box-shadow:0 2px 3px #58473212,0 15px 28px -12px #644c361c,7px 45px 79px -29px #42342136,inset 0 1px 2px #ffffffd6}
+.notice header,.notice header>div{display:flex;align-items:center}
+.notice header{justify-content:space-between;margin-bottom:31px}
+.notice header img{width:44px;margin-right:14px}
+.notice header .brand{font-size:40px;font-weight:600}
+.notice header time{font-size:34px;color:#706c64;letter-spacing:-1px}
+.notice h2{font-size:65px;letter-spacing:-1px;font-weight:600;margin:0;display:flex;gap:22px;align-items:center;line-height:1.3}
+.notice h2 span{font-size:34px;letter-spacing:.3px;color:#807d77}
+.notice .metrics{margin-top:19px;display:flex;align-items:center;font-size:48px;letter-spacing:-.025em;line-height:1.4;font-weight:500}
+.metrics b{font-size:1.15em;font-weight:550;letter-spacing:-.04em;margin:0 9px;color:#d95009}
+.metrics i{height:33px;width:2px;background:#beb7ad;margin:0 26px}
+.metrics span{font-size:44px;color:#605e5a}
+.spark{position:absolute;width:181px;height:83px;right:50px;top:124px}
+</style>
+<section id="dial">
+  <header><img src="../../web/radar.svg"><h1 class="brand">PulseRadar</h1><p>自选股自动盯盘</p></header>
+</section>
+<section id="edge">
+  <header><div class="stock">招商银行<span class="mono">600036</span></div>
+  <div class="reading"><strong>4.12<span>×</span></strong><small>量比</small></div></header>
+  <svg viewBox="0 0 1920 1200" fill="none">
+    <defs>
+      <linearGradient id="fade"><stop stop-color="#ff7400" stop-opacity="0"/><stop offset=".38" stop-color="#ff7400" stop-opacity=".85"/><stop offset="1" stop-color="#ffa653"/></linearGradient>
+      <linearGradient id="area" x2="0" y2="1"><stop stop-color="#f96310" stop-opacity=".24"/><stop offset=".7" stop-color="#e2580c" stop-opacity=".05"/><stop offset="1" stop-color="#ff5c00" stop-opacity="0"/></linearGradient>
+      <linearGradient id="hair" gradientUnits="userSpaceOnUse" x1="636" y1="558" x2="1866" y2="558"><stop stop-color="white" stop-opacity="0"/><stop offset=".23" stop-color="white" stop-opacity=".5"/><stop offset=".97" stop-color="white" stop-opacity=".6"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+      <radialGradient id="ping"><stop stop-color="#ffaa3f" stop-opacity=".89"/><stop offset=".19" stop-color="#ff6c05" stop-opacity=".45"/><stop offset=".6" stop-color="#ff5a00" stop-opacity=".07"/><stop offset="1" stop-color="#ff5e08" stop-opacity="0"/></radialGradient>
+      <pattern id="mesh" width="106" height="106" patternUnits="userSpaceOnUse" x="74" y="28"><path d="M0 106V0H106" stroke="#fff" stroke-width="1.5" opacity=".105"/></pattern>
+      <pattern id="ticks" width="106" height="32" patternUnits="userSpaceOnUse" x="74" y="947"><path d="M0 0v30M10.6 0v8M21.2 0v8M31.8 0v8M42.4 0v8M53 0v16M63.6 0v8M74.2 0v8M84.8 0v8M95.4 0v8" stroke="#eae4dd" stroke-width="1.7" opacity=".64"/></pattern>
+      <radialGradient id="light"><stop stop-color="white"/><stop offset=".65" stop-color="white" stop-opacity=".82"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+      <mask id="mask"><ellipse cx="1390" cy="583" rx="724" ry="573" fill="url(#light)"/></mask>
+      <path id="signal" d="M744 781Q927 760 1018 780 L1061 787 1097 761 1121 766 1164 716 1197 733 1240 687 1265 692 1294 658 1323 670 1367 640 1386 604 1419 625 1452 584 1475 534 1518 486 1544 500 1569 474 1592 484 1626 413 1652 381 1667 387 1690 349 1717 352 1768 240"/>
+    </defs>
+    <g mask="url(#mask)">
+      <rect width="1920" height="1200" fill="url(#mesh)"/>
+      <rect x="820" y="947" width="1000" height="32" fill="url(#ticks)"/>
+      <path d="M850 947H1820" stroke="#fff" opacity=".3"/>
+    </g>
+    <path d="M1768 240V947" stroke="#f98d52" stroke-width="1.5" opacity=".44"/>
+    <path d="M636 558H1866" stroke="url(#hair)" stroke-width="2.3" stroke-dasharray="12 12"/>
+    <text x="902" y="525" fill="#d5d4ce" font-size="42" font-weight="500">提醒线<tspan dx="17" font-size="49" fill="#faf9f5">3.75×</tspan></text>
+    <path id="under" fill="url(#area)"/>
+    <g stroke-linejoin="round" stroke="url(#fade)">
+      <use href="#signal" stroke-width="27" opacity=".3" style="filter:blur(19px)"/>
+      <use href="#signal" stroke-width="8" style="filter:blur(5px)"/>
+      <use href="#signal" stroke-width="4.6"/>
+    </g>
+    <g transform="translate(1768 240)">
+      <circle r="136" fill="url(#ping)"/><circle r="42" stroke="#ff9122" opacity=".54" stroke-width="1.5"/>
+      <circle r="13" fill="#fff8cf" stroke="#ff8b17" stroke-width="3"/>
+      <text x="-59" y="13" fill="#ffe7c9" class="mono" font-size="39" text-anchor="end">14:36</text>
+    </g>
+  </svg>
+  <div class="mark">模拟行情</div>
+</section>
+<section id="paper">
+  <svg viewBox="0 0 1586 992" fill="none">
+    <path d="M-10 670 C201 627 268 549 435 480 C554 423 674 398 743 361" stroke="#fa6719" stroke-width="2.8"/>
+    <g transform="translate(743 361)">
+      <path d="M-51 0h102M0 -51V51" stroke="#2f302e" stroke-width="1.25"/>
+      <rect x="-5" y="-5" width="10" height="10" stroke="#ed600c" stroke-width="2" fill="#fff8ed"/>
+      <path d="M8 8l9 36 7-11 12 15 6-5-12-15 13-4Z" fill="#181817" stroke="white" stroke-width="2.2" stroke-linejoin="round"/>
+    </g>
+  </svg>
+  <div class="notice">
+    <header><div class="brand"><img src="../../web/radar.svg">PulseRadar</div><time class="mono">14:36</time></header>
+    <h2>招商银行<span class="mono">600036</span></h2>
+    <div class="metrics">量比 <b>4.12</b> 倍<i></i><span>提醒线 3.75 倍</span></div>
+    <svg class="spark" viewBox="1050 160 800 730" preserveAspectRatio="none" fill="none"><path d="M1050 558H1840" stroke="#aca6a1" stroke-dasharray="26 21" stroke-width="8"/><path id="mini" stroke="#eb681c" vector-effect="non-scaling-stroke" stroke-width="3.4" stroke-linejoin="round"/><ellipse cx="1768" cy="240" rx="24" ry="48" fill="#fd6a11"/></svg>
+  </div>
+  <div class="mark">模拟提醒 · 画面演绎</div>
+</section>
+<script>
+const d=document.querySelector('#signal').getAttribute('d')
+document.querySelector('#under').setAttribute('d','M1061 787 '+d.split('1061 787 ')[1]+' V948H1061Z')
+document.querySelector('#mini').setAttribute('d',d)
+</script>
+</html>

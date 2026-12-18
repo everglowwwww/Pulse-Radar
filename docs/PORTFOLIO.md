@@ -1,5 +1,7 @@
 # PulseRadar 作品集交付
 
+[制作工程与复刻](../design/README.md) · [早期策划](WATCH_FILM.md) · [选片与迭代记录](../design/选片记录.md)
+
 [产品展示 SOP · V2.0](PRODUCT_SHOWCASE_SOP.md) · [制作与验收模板](PRODUCT_SHOWCASE_TEMPLATE.md)
 
 ## 素材目录

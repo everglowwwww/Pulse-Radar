@@ -1,0 +1,63 @@
+<svg width="0" height="0" style="position:absolute"><defs>
+ <g id="nib" stroke-linejoin="round" transform="rotate(39)" style="filter:drop-shadow(2px 5px 4px #3e2e221f)">
+   <path d="M0 0L-25 -45L-14 -57L-14 -85H14V-57L25 -45Z" fill="#151412" stroke="#fffffd" stroke-width="4"/>
+   <path d="M0 -2V-29" stroke="#fff" stroke-width="3.2"/><circle cy="-30" r="5.6" fill="#fff"/>
+   <rect x="-25" y="-60" width="50" height="12" rx="2" fill="#ff7018" stroke="#fff6ea" stroke-width="1.6"/>
+ </g>
+ <g id="point"><rect width="21" height="21" x="-10.5" y="-10.5" fill="#fffdf7" stroke="white" stroke-width="9"/><rect width="21" height="21" x="-10.5" y="-10.5" fill="#fffdf7" stroke="#ed6217" stroke-width="4.4"/></g>
+</defs></svg>
+<section id="limit">
+ <div class="setup">
+   <div class="stock">招商银行<span class="mono">600036</span></div>
+   <div class="read-title">量比达到</div>
+   <div class="reading"><strong>3.75<span>×</span></strong></div>
+   <div class="accept">确认关注
+     <svg viewBox="0 0 62 82" style="position:absolute;width:62px;right:39px;top:66px;filter:drop-shadow(0 4px 4px #0004)">
+      <path d="M5 5L6 66L21 52L34 77L45 71L32 47L53 44Z" fill="#fcfcfc" stroke="#131210" stroke-width="3.7" stroke-linejoin="round"/>
+     </svg>
+   </div>
+ </div>
+ <div class="mark">模拟设置</div>
+</section>
+<section id="draft">
+ <div class="drawing">
+  <img src="../../build/film-b/drawing.png">
+  <svg viewBox="0 0 1586 992" fill="none">
+    <path d="M-10 670 C201 627 268 549 435 480 C554 423 674 398 743 361" stroke="#fa6719" stroke-width="5.3"/>
+    <g transform="translate(435 480)">
+      <path d="M-153 73L153 -73" stroke="#dd5011" stroke-width="2.2"/>
+      <g fill="#fffef4" stroke="#ef5d11" stroke-width="3.7"><circle cx="-153" cy="73" r="7.8"/><circle cx="153" cy="-73" r="7.8"/></g>
+      <use href="#point"/><use href="#nib" transform="translate(153 -73) scale(.97)"/>
+    </g>
+    <use href="#point" x="743" y="361"/>
+  </svg>
+ </div>
+ <div class="tool"></div>
+ <header>
+  <span class="file"><svg width="45" height="45" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M10 4H28L39 15V44H10ZM28 4V15H39M17 24H32M17 32H29"/></svg>滨水美术馆<i>/</i>屋顶详图</span>
+  <h2>我在画这条线。</h2>
+ </header>
+ <div class="mark">工作场景演绎</div>
+</section>
+<template id="editing">
+ <svg viewBox="0 0 1586 992" fill="none">
+   <path d="M-10 670 C201 627 268 549 435 480 C554 423 674 398 743 361" stroke="#fa6719" stroke-width="3.7"/>
+   <use href="#point" transform="translate(435 480) scale(.73)"/>
+   <use href="#point" transform="translate(743 361) scale(.73)"/>
+   <use href="#nib" transform="translate(749 354) scale(.81)"/>
+ </svg>
+</template>
+<section id="finish">
+ <header>
+  <div class="brand"><img src="../../web/radar.svg">PulseRadar</div>
+  <h2>你忙你的，<br>我来盯盘。</h2>
+ </header>
+</section>
+<script>
+const q=s=>document.querySelector(s)
+q('#dial').after(q('#limit'))
+q('#limit').after(q('#draft'))
+q('#paper>svg').replaceWith(q('#editing').content.cloneNode(true))
+q('#edge header').insertAdjacentHTML('afterbegin','<h2>它在盯另一条。</h2>')
+q('.metrics span').innerHTML='提醒线 <em>3.75</em> 倍'
+</script>

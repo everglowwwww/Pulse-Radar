@@ -1,0 +1,49 @@
+#dial header{top:405px}
+#dial p{font-size:49px}
+#dial:after{position:absolute;content:"";width:360px;height:360px;top:196px;left:1160px;background:radial-gradient(circle,#fff2ad 0%,#ff810bdd 3%,#ff610021 23%,#ff580000 64%);mix-blend-mode:screen}
+.mark{font-size:31px;right:110px;bottom:75px;letter-spacing:1.3px}
+#limit{background:#101012 url(plates/scale.png) center/cover}
+.setup{position:absolute;left:1142px;top:242px;width:555px}
+.setup .stock{border-bottom:2px solid #ffffff3b;padding-bottom:50px}
+.read-title{font-size:47px;font-weight:450;letter-spacing:1px;margin:57px 0 0 0;color:#dedddc}
+#limit .reading{margin:7px 0 0 -7px}
+#limit .reading strong{font-size:228px}
+.accept{position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(172deg,#ff8a30,#ff7416 63%,#fc6913);border-radius:72px;color:#171414;font-size:43px;font-weight:600;letter-spacing:1px;width:439px;height:113px;margin-top:65px;box-shadow:inset 0 2px 2px #ffdbb65e,0 9px 32px #ff580011}
+#draft{color:#1a1917;background-color:#f5f3ed}
+#draft .drawing{position:absolute;left:-82px;top:-174px;width:2480px;height:1550px;mask-image:linear-gradient(90deg,#000 42%,#000e 47%,#0002 52%,transparent 63%)}
+.drawing img,.drawing svg{position:absolute;inset:0;width:100%}
+#draft .tool{position:absolute;left:85px;top:204px;width:152px;height:792px;background:url(../../build/film-b/pen.png) -55px -217px/1920px 1200px;transform:scale(1.06);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+#draft header{position:absolute;left:1222px;top:473px}
+#draft .file{display:flex;gap:17px;color:#5b5952;font-size:37px;font-weight:470;align-items:center}
+.file i{font-style:normal;color:#9b948b;margin:0 2px}
+h2{margin:0}
+#draft h2,#edge h2{font-size:89px;letter-spacing:-.044em;font-weight:600;line-height:1.28}
+#draft h2{margin:24px 0 0 -2px}
+#draft .mark,#paper .mark{color:#68635e}
+#edge header{top:161px;left:124px}
+#edge h2{margin:0 0 75px -3px}
+#edge .stock{font-size:48px;gap:24px;color:#ebe9e5}
+#edge .reading strong{font-size:198px}
+#edge .reading{margin-top:13px;gap:31px}
+#edge .reading small{font-size:46px}
+#edge .reading strong span{font-size:130px}
+.notice{background:linear-gradient(147deg,#fffefcef,#fffdfb9c 61%,#fffcf8ba);box-shadow:0 1px 6px #75644f0e,0 23px 42px -20px #62463024,10px 69px 90px -39px #45311f42,inset 0 1px 2px #ffffffc9}
+.notice header .brand{font-size:43px}
+.metrics span{color:#56534e}
+.notice h2 span,.notice header time{color:#635e59}
+#finish{background:#ede7df url(plates/museum.png) center/cover;color:#1c1b19}
+#finish header{position:absolute;top:408px;left:126px}
+#finish .brand{display:flex;align-items:center;gap:17px;font-size:59px;font-weight:600;letter-spacing:-.057em}
+#finish .brand img{width:63px}
+#finish h2{font-size:105px;font-weight:600;letter-spacing:-.05em;line-height:1.26;margin:47px 0 0 -5px}
+/* Keep the measured value dominant when the image sits inside the portfolio monitor. */
+#paper .notice{left:1004px;top:340px;width:832px;padding:46px 48px 48px}
+.notice header{margin-bottom:40px}
+.notice h2{font-size:76px}
+.notice h2 span{font-size:36px}
+.notice .metrics{margin:31px 0 0;display:flex;gap:0;align-items:center;border-top:2px solid #80664930;padding-top:37px;font-size:48px;color:#393631}
+.metrics b{font-size:86px;line-height:1.06;color:#c95111;letter-spacing:-.052em;font-weight:600;margin:0 13px 2px}
+.metrics i{height:52px;margin:4px 27px 0 30px}
+.metrics em{font:500 63px/1 "Helvetica Neue";letter-spacing:-.036em;vertical-align:-3px}
+.metrics span{line-height:1.2;font-size:47px;font-weight:500;letter-spacing:-.035em;white-space:nowrap}
+#paper .spark{top:153px;width:165px}

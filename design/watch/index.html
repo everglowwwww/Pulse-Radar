@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseRadar · 看一眼 / 首轮选片</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101011;color:#f2f1ec;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{width:min(1200px,91vw);margin:auto;padding:30px 0 44px}
+header,nav,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:24px}
+h1,h2,p{margin:0}
+h1{font-size:25px;letter-spacing:-.7px}
+h2{font-size:22px;margin:15px 0 3px}
+p,small{color:#b5b4b1}
+small{font:13px Menlo,monospace}
+em{font-style:normal;color:#ff7921}
+button{background:#242426;border:0;border-radius:40px;font:inherit;color:inherit;padding:9px 18px;cursor:pointer;font-size:15px}
+button:hover{background:#37373a}
+button[aria-pressed=true]{background:#f0efe9;color:#161515}
+#play{background:#ff7718;color:black;font-weight:600}
+figure{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,24%);align-items:center;gap:3vw}
+canvas{width:100%;height:auto;background:#080808;display:block}
+nav{gap:9px;margin:23px 0 0}
+footer{border-top:1px solid #333;margin-top:28px;padding-top:16px;justify-content:space-between;font-size:14px}
+progress{width:100%;height:4px;display:block;accent-color:#ff7921;margin:16px 0}
+@media(max-width:900px){figure{display:flex;flex-direction:column;align-items:stretch;gap:10px}figcaption{min-height:158px}main{padding-top:18px}h2{margin-top:3px;font-size:20px}header{gap:10px;margin-bottom:14px}h1{font-size:21px}nav{margin-top:10px;gap:6px}button{font-size:14px;padding:8px 13px}footer{margin-top:20px;gap:6px}p{font-size:15px}}
+</style>
+<main>
+  <header>
+    <h1>PulseRadar <em>／</em> 看一眼</h1>
+    <div><button id="play">播放 16 秒分镜</button> <button id="sound" aria-pressed="false">提示音关</button></div>
+  </header>
+  <figure>
+    <canvas width="1920" height="1200" role="img"></canvas>
+    <figcaption>
+      <small id="time"></small>
+      <progress max="16" value="0"></progress>
+      <h2></h2>
+      <p id="story"></p>
+    </figcaption>
+  </figure>
+  <nav aria-label="选片">
+    <button>01　封面</button>
+    <button>02　越线</button>
+    <button>03　提醒</button>
+  </nav>
+  <footer><p>首轮选片 · 模拟行情与画面演绎 · 分镜仅供判断节奏</p><small>1920 × 1200　/　16:10</small></footer>
+</main>
+<script src="frames.js"></script>
+<script>
+const select = q=>document.querySelector(q)
+const shots = [
+  [0,0,'自选股自动盯盘','工作时没法一直看行情。我把自选股交给 PulseRadar，自己接着画图。'],
+  [2,3,'我在画这条线。','招商银行的量比提醒已经设在 3.75 倍。镜头跟着光标走，工作继续，行情窗口留在画外。'],
+  [6,1,'它在盯另一条线。','14:36，模拟量比升到 4.12 倍，越过 3.75 倍的提醒线。橙色信号亮起。'],
+  [9,2,'有异动，才看一眼。','一声短响。招商银行、量比、当前值和设定值都在眼前。这里用概念卡片演绎，实际操作见站内演示。'],
+  [13,3,'回到刚才那一笔。','提醒退场，光标还在原来的位置。图纸上的橙线接回雷达扫描线。'],
+  [15,0,'你忙你的，我来盯盘。','回到封面。把查看记录和复盘留给后面的操作实录。']
+]
+const buttons=[...document.querySelectorAll('nav button')]
+const play=select('#play'), sound=select('#sound')
+let current, start, animation, audio, enabled=false, lastFrame=0
+function render(i,t) {
+  select('progress').value=t
+  const animated=animation && [1,2,4].includes(i) && !matchMedia("(prefers-reduced-motion: reduce)").matches
+  if(animated && (i!==current || t-lastFrame>=1/30)) {
+    sketch(i,t)
+    lastFrame=t
+  }
+  if(i===current) return
+  current=i
+  const [time,index,title,caption]=shots[i]
+  if(!animated) draw(index)
+  frame.ariaLabel=title+' '+caption
+  select('h2').textContent=title
+  select('#story').textContent=caption
+  select('#time').textContent=String(time).padStart(2,'0')+' – '+String(shots[i+1]?.[0]||16).padStart(2,'0')+' SEC'
+  buttons.forEach((b,n)=>b.setAttribute('aria-pressed',n===index))
+}
+function stop() {
+  cancelAnimationFrame(animation)
+  current=null
+  animation=null
+  play.textContent='播放 16 秒分镜'
+}
+function tick(now) {
+  const t=Math.max(0,(now-start)/1000)
+  if(t>=16){stop();render(0,0);return}
+  const i=shots.findLastIndex(s=>s[0]<=t)
+  if(i===3 && current!==3 && enabled) {
+    const osc=audio.createOscillator(), gain=audio.createGain(), at=audio.currentTime
+    osc.frequency.value=1046
+    gain.gain.setValueAtTime(0,at)
+    gain.gain.linearRampToValueAtTime(.12,at+.008)
+    gain.gain.exponentialRampToValueAtTime(.0001,at+.58)
+    osc.connect(gain).connect(audio.destination)
+    osc.start();osc.stop(at+.6)
+  }
+  render(i,t)
+  animation=requestAnimationFrame(tick)
+}
+play.onclick=()=>{
+  if(animation){ stop();return }
+  start=performance.now()
+  play.textContent='停止播放'
+  animation=requestAnimationFrame(tick)
+}
+sound.onclick=()=>{
+  audio??=new AudioContext()
+  audio.resume()
+  enabled=!enabled
+  sound.setAttribute('aria-pressed',enabled)
+  sound.textContent=enabled?'提示音开':'提示音关'
+}
+buttons.forEach((b,n)=>b.onclick=()=>{
+  stop()
+  const i=[0,2,3][n]
+  render(i,shots[i][0])
+})
+render(0,0)
+</script>
+</html>
