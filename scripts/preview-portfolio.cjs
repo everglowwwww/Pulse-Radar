@@ -6,9 +6,9 @@ const path=require('node:path')
 const assert=require('node:assert/strict')
 const root=path.resolve(process.argv[2])
 const base='http://portfolio.test/'
-const project=JSON.parse(fs.readFileSync('展示素材/作品集接入/pulse.json','utf8'))
+const project=JSON.parse(fs.readFileSync('展示素材/05-作品集接入/pulse.json','utf8'))
 const media='素材/网页图/04-作品/pulse/'
-const out='dist/作品集预览/'
+const out='output/排版预览/'
 const errors=[]
 fs.mkdirSync(out,{recursive:true})
 async function main() {
@@ -37,7 +37,7 @@ async function main() {
       let local=path.join(root,file)
       if(file.startsWith(media)) {
         const name=file.slice(media.length)
-        local='web/showcase/media/'+name
+        local='展示素材/05-作品集接入/pulse/'+name
       }
       if(file.startsWith('pulse/')) local='dist/'+file
       return fs.existsSync(local) ? route.fulfill({path:local}) : route.fulfill({status:404})
@@ -51,7 +51,7 @@ async function main() {
     }
     await page.locator('.work-mount .pulse img').evaluate(img=>img.decode())
     await capture('01-作品列表')
-    await page.addStyleTag({path:'展示素材/作品集接入/product-grid.css'})
+    await page.addStyleTag({path:'展示素材/05-作品集接入/product-grid.css'})
     await capture('01B-作品列表-四列')
     await page.click('.work-tile a[href="#case/pulse"]')
     await page.waitForSelector('.gallery .pulse')

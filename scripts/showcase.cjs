@@ -5,7 +5,7 @@ const path=require('node:path')
 const { pathToFileURL }=require('node:url')
 const assert=require('node:assert/strict')
 const base=process.env.SHOWCASE_URL || 'http://127.0.0.1:4174/showcase/'
-const output='展示素材/图片/'
+const output='output/候选/介绍页与样机/'
 const errors=[]
 const verify=process.argv.includes("--check-only")
 fs.mkdirSync(output,{recursive:true})

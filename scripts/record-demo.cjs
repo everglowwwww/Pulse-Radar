@@ -5,9 +5,9 @@ const { pathToFileURL } = require('node:url')
 const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
-const media = 'web/showcase/media'
+const media = 'output/候选/操作实录与桌面截图'
 const tmp = 'build/capture'
-const images = '展示素材/图片'
+const images = 'output/候选/手机截图'
 const fps = 20
 const seconds = 42
 const entry = pathToFileURL(path.resolve('web/index.html')).href+'?demo=1&portfolio=1#monitor'

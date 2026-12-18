@@ -1,0 +1,27 @@
+{
+  "slug": "pulse",
+  "device": "pulse",
+  "name": "PulseRadar",
+  "category": "自选股异动与复盘",
+  "en": "Market Alerts",
+  "cover": "pulse/1",
+  "note": "盯盘时，我只想知道自己关心的变化有没有发生。我把原本在命令行运行的行情 Skill 做成了监控台。先设条件，收到提醒后对照分时图和触发数值，再记下这次提醒有没有用。休市时也可以用模拟行情试一遍。",
+  "films": [
+    { "title": "快速预览", "duration": "12s", "file": "pulse/motion-reel.mp4" },
+    { "title": "操作演示", "duration": "42s", "file": "pulse/walkthrough.mp4", "captions": "pulse/walkthrough.zh.vtt" }
+  ],
+  "links": [
+    ["产品展示页", "https://everglowwwww.github.io/Pulse-Radar/showcase/", "showcase"],
+    ["在线体验", "https://everglowwwww.github.io/Pulse-Radar/"],
+    ["GitHub", "https://github.com/everglowwwww/Pulse-Radar"]
+  ],
+  "chapters": [
+    { "title": "产品首页", "file": "pulse/1", "width": 1440, "height": 900 },
+    { "title": "盘中雷达", "file": "pulse/2", "width": 1600, "height": 900 },
+    { "title": "设置量比", "file": "pulse/3", "width": 1600, "height": 900 },
+    { "title": "异动提醒", "file": "pulse/4", "width": 1600, "height": 900 },
+    { "title": "触发原因", "file": "pulse/5", "width": 1600, "height": 900 },
+    { "title": "复盘反馈", "file": "pulse/6", "width": 1600, "height": 900 },
+    { "title": "我的复盘", "file": "pulse/7", "width": 1600, "height": 900 }
+  ]
+}

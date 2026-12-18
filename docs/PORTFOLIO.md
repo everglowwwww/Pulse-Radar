@@ -1,12 +1,18 @@
 # PulseRadar 作品集交付
 
+## 素材目录
+
+- [当前交付](../展示素材/素材说明.md)按作品图集、宣传片、操作实录、界面截图、作品集接入分类。选图可打开[看图页](../展示素材/01-作品图集/看图.html)。接入时使用[项目清单](../展示素材/05-作品集接入/pulse.json)。
+- [历史版本](../archive/展示素材/README.md)保留旧七图、12 秒片与早期样机。本机另有 16 秒初剪与历史排版。旧版不进展示包或网站。
+- `output/候选/` 放重新录制的界面、实录、预览 GIF 和介绍页截图。制作稿与工作文件保留原路径。只选取已确认的文件，避免将整个输出目录打包。
+
 ## 《看一眼》 · 我在画这条线，它在盯另一条。
 
-[六张作品图](../展示素材/图集/总览.jpg) · [18 秒有声宣传片](../展示素材/视频/看一眼-18秒.mp4) · [42 秒操作实录](../web/showcase/media/walkthrough.mp4) · [展示 SOP](PRODUCT_SHOWCASE_SOP.md)
+[六张作品图](../展示素材/01-作品图集/图集总览.jpg) · [18 秒有声宣传片](../展示素材/02-宣传片/看一眼-18秒-高清.mp4) · [42 秒操作实录](../web/showcase/media/walkthrough.mp4) · [展示 SOP](PRODUCT_SHOWCASE_SOP.md)
 
 黑钛表圈上的橙色刻度引出 3.75 倍提醒线。钢笔画出美术馆的檐口，轮廓接到量比曲线。14:36，模拟读数达到 4.12 倍，卡片出现在工作画面上。看完提醒，钢笔从原来的落点继续画。图集最后一张拉远到完整的美术馆模型。
 
-网页与作品集共用 [六张 WebP 和网页影片](../web/showcase/media/watch/)。通知、工作画面和量比曲线为创意演绎，实际站内操作见实录。旧七图和 12 秒预览可从更新前的 Git 历史取回。图集细字在手机样机中建议放大查看。
+网页与作品集共用 [六张 WebP 和网页影片](../web/showcase/media/watch/)。通知、工作画面和量比曲线为创意演绎，实际站内操作见实录。图集细字在手机样机中建议放大查看。
 
 ## GitHub Pages 入口
 
@@ -47,16 +53,16 @@ python3 -m http.server 4174 --bind 127.0.0.1 --directory dist/pulse
 
 - [介绍页](http://127.0.0.1:4174/showcase/) 和 [模拟体验](http://127.0.0.1:4174/) 使用同一份静态发布包。访客版独立保存到 `pulse-radar.portfolio.v1`。强制添加 `?demo=0` 也不会请求本机 API。
 - `dist/PulseRadar-Web.zip` 可解压到静态站点。保留目录结构，建议支持 MP4 字节范围请求和 `text/vtt` 字幕类型。
-- `dist/PulseRadar-展示素材.zip` 含图片、影片、字幕、GIF、中英文文案与 V2 接入文件。详见[素材说明](../展示素材/素材说明.md)。
+- `展示素材/PulseRadar-展示素材.zip` 含五个目录与两份说明，保留 `dist/PulseRadar-展示素材.zip` 作为同内容的兼容副本。ZIP 本地生成，不纳入 Git。详见[素材说明](../展示素材/素材说明.md)。
 - 发布后运行 `SHOWCASE_URL=https://everglowwwww.github.io/Pulse-Radar/showcase/ node scripts/showcase.cjs --check-only` 验证域名、字幕、手机播放和模拟流程。个人作品集主站另行接入。
 
 ## 重新录制与验证
 
 本地已有成片和配图。界面有变化时再运行录制脚本，需要 Node.js、可被 Node 加载的 Playwright 和 Sharp、本机 Chrome，以及带 libx264 的 FFmpeg。可通过 `FFMPEG` 指定可执行文件，默认使用 `.venv` 中的 `imageio-ffmpeg`。这些都是开发工具，不是网站运行依赖。
 
-1. `node scripts/record-demo.cjs` 操作实际界面并导出桌面图、移动图和 42 秒操作实录。更新脚本时间轴后同步修改 `web/showcase/media/walkthrough.zh.vtt`。
+1. `node scripts/record-demo.cjs` 操作实际界面并导出桌面图、移动图和 42 秒操作实录。录制结果进入 `output/候选/`。确认采用后同步更新网页、正式目录、接入副本及对应字幕。
 2. 从确认的图集和影片导入原图、网页图和两版 MP4。运行 `bash scripts/preview-gif.sh` 生成循环预览。先打包并按上面的方法启动访客版，再运行 `node scripts/showcase.cjs` 验证六种宽度、导出首屏、长图和样机图。默认网址为 `http://127.0.0.1:4174/showcase/`，可用 `SHOWCASE_URL` 覆盖。
-3. 如有 V2 主站本地副本，可选运行 `node scripts/preview-portfolio.cjs "/path/to/portfolio"`。脚本只在无头浏览器内加载本地静态资源并合并展示数据，将对照图写入 `dist/作品集预览/`。这些对照图仅用于本地核对。
-4. 重新打包，改用 `dist/pulse` 启动静态服务。`node scripts/showcase.cjs --check-only` 复测最终发布包，检查访问过程没有行情请求、可播放两段影片、字幕可用、模拟记录刷新后保留。
+3. 如有 V2 主站本地副本，可选运行 `node scripts/preview-portfolio.cjs "/path/to/portfolio"`。脚本只在无头浏览器内加载本地静态资源并合并展示数据，将对照图写入 `output/排版预览/`。这些对照图仅用于本地核对。
+4. 打包脚本会核对六张编号图、两段影片、字幕、封面、桌面图与网站资源，发现版本不一致时停止。重新打包，改用 `dist/pulse` 启动静态服务。`node scripts/showcase.cjs --check-only` 复测最终发布包，检查访问过程没有行情请求、可播放两段影片、字幕可用、模拟记录刷新后保留。
 
 原有双模式服务仍使用 `python -m src.main web` 和 4173 端口，无需启动即可演示作品。

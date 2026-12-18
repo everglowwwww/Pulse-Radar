@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseRadar · 看一眼</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#19191a;color:#faf9f6;font:15px/1.4 "Helvetica Neue","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+main{margin:auto;width:min(94vw,1540px);padding-bottom:26px}
+h1{display:flex;gap:10px;align-items:center;letter-spacing:-.06em;font-size:24px;margin:0;font-weight:620}
+h1 svg{width:27px}h1 span{font-size:16px;font-weight:500;letter-spacing:.09em;padding-left:12px;border-left:1px solid #4e4e4f;margin-left:7px}
+header,footer,nav,.controls{display:flex;align-items:center;gap:8px;justify-content:space-between}
+header{padding:25px 0}footer{padding:19px 0 0;color:#bdbcba;font-size:13px}
+button,a{font:inherit;color:inherit;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;border:0;padding:0}
+nav{gap:3px;background:#29292b;border-radius:23px;padding:3px}
+nav button{height:36px;padding:0 18px;border-radius:24px;background:none;font-size:14px;font-weight:510;color:#cfced0}
+button[aria-pressed=true]{color:#141414;background:#f1ede7}
+button:hover:not([aria-pressed=true]),a:hover{color:#ff8231}
+button:focus-visible,a:focus-visible{outline:2px solid #ff7c24;outline-offset:3px}
+#grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+#grid button{cursor:zoom-in;position:relative;background:#111113}
+#grid button:hover:after{content:"↗";position:absolute;right:16px;bottom:14px;background:#19191a;color:#fff;border-radius:50%;width:40px;line-height:40px;font-size:20px}
+img{width:100%;display:block;aspect-ratio:1.6;object-fit:contain}
+[hidden]{display:none!important}
+#viewer{margin:auto;width:min(100%,max(480px,calc((100svh - 238px)*1.6)));min-height:calc(100svh - 200px);display:flex;flex-direction:column;justify-content:center}
+#original{touch-action:pan-y pinch-zoom;cursor:zoom-in}
+.controls{margin-top:18px;flex-wrap:wrap}
+.controls span{font:14px Menlo,monospace;color:#ff7c24;margin-right:11px}
+.controls strong{font-size:17px;font-weight:510}
+.controls div{display:flex;align-items:center;gap:9px}
+.controls a{font-size:13px;color:#d5d5d5;margin-right:12px}
+.controls button{background:#303032;border-radius:50%;width:44px;height:44px;font-size:21px}
+@media(max-width:780px){#grid{grid-template-columns:1fr;gap:10px}main{width:95vw}header,footer,.controls{padding-inline:5px}header{padding-block:18px}h1{gap:5px;font-size:20px}h1 svg{width:23px}h1 span{font-size:14px;padding-left:9px}nav button{padding:0 12px;font-size:13px}footer{flex-wrap:wrap;font-size:12px}#viewer{min-height:calc(100svh - 165px)}.controls span{font-size:12px;margin-right:5px}.controls strong{font-size:15px}.controls a{margin-right:2px}.controls div{gap:6px}.controls button{width:39px;height:39px}}
+@media(max-width:365px){h1 span{display:none}.controls a{display:none}}
+@media(max-height:540px) and (orientation:landscape){#viewer{width:100%;min-height:auto;flex-direction:row;gap:12px}#original{max-width:calc(100vw - 185px);width:calc((100svh - 80px)*1.6)}header{padding:9px 0}.controls{max-width:129px;flex-direction:column;gap:20px;margin:0}.controls div{flex-wrap:wrap;justify-content:center}.controls div a{width:100%}}
+</style>
+<main>
+<header><h1><svg viewBox="0 0 36 36" fill="none" stroke="#ff7919" stroke-linecap="round" stroke-width="3.1"><path d="M32.6 14.6A15 15 0 1 1 23.1 3.9M26.3 16.1a8.5 8.5 0 1 1-6.6-6.4M18 18l12-12"/><circle cx="18" cy="18" r="3.4" fill="#ff7919" stroke="none"/></svg>PulseRadar<span>看一眼</span></h1>
+<nav aria-label="浏览方式"><button id="all">总览</button><button id="single">单张</button></nav></header>
+<div id="grid"></div>
+<section id="viewer" hidden>
+ <a id="original" target="_blank" rel="noopener" title="查看 PNG 原图"><img id="hero" draggable="false" alt=""></a>
+ <div class="controls"><div aria-live="polite"><span></span><strong></strong></div>
+ <div><a id="full" target="_blank" rel="noopener">原图 ↗</a><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></div></div>
+</section>
+<footer><div>模拟行情与提醒 · 绘图场景为视觉演绎</div><a href="图集总览.jpg" target="_blank" rel="noopener">1920 × 1200　/　六张总览 ↗</a></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const names=['自动盯盘','设定提醒','专心画图','量比越线','收到提醒','继续工作']
+const stem=i=>String(i+1).padStart(2,'0')+'-'+names[i]
+const alt=['黑钛雷达与 PulseRadar 自选股自动盯盘标志','为招商银行设定量比达到 3.75 倍的提醒','钢笔拖出滨水美术馆的檐口曲线。我在画这条线。','它在盯另一条。14:36 招商银行模拟量比达到 4.12 倍，越过 3.75 倍提醒线','画图时收到招商银行量比提醒，钢笔仍停在檐口','完整的美术馆模型。你忙你的，我来盯盘。']
+let index=0,x,gridY=0
+const grid=$('#grid'),viewer=$('#viewer'),hero=$('#hero')
+names.forEach((n,i)=>{
+ const btn=document.createElement('button'),img=new Image()
+ img.src='WebP/'+stem(i)+'.webp';img.alt=alt[i]
+ btn.append(img);btn.onclick=()=>view(i);grid.append(btn)
+})
+function mode(one){
+ if(one&&!grid.hidden)gridY=scrollY
+ grid.hidden=one;viewer.hidden=!one
+ $('#all').setAttribute('aria-pressed',!one);$('#single').setAttribute('aria-pressed',one)
+ scrollTo(0,one?0:gridY)
+}
+function view(i){
+ index=(i+names.length)%names.length
+ hero.src=grid.children[index].firstChild.src;hero.alt=alt[index]
+ $('.controls span').textContent='0'+(index+1)+' / 06'
+ $('.controls strong').textContent=names[index]
+ $('#original').href=$('#full').href='PNG/'+stem(index)+'.png'
+ mode(true)
+}
+$('#prev').onclick=()=>view(index-1)
+$('#next').onclick=()=>view(index+1)
+$('#all').onclick=()=>mode(false)
+$('#single').onclick=()=>view(index)
+document.onkeydown=e=>{
+ if(e.key==='Escape'&&grid.hidden)mode(false)
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')view(index+(e.key==='ArrowLeft'?-1:1))
+}
+hero.ontouchstart=e=>x=e.touches.length===1?e.touches[0].clientX:undefined
+hero.ontouchend=e=>{if(x===undefined)return;const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>42)view(index+(dx>0?-1:1));x=undefined}
+mode(false)
+</script>
+</html>

@@ -18,3 +18,9 @@ output/
 .env.*
 .DS_Store
 node_modules/
+
+# Rebuildable handoff ZIP and local review copies
+/展示素材/PulseRadar-展示素材.zip
+/展示素材/PulseRadar-展示素材.zip.tmp
+/archive/展示素材/初剪-16秒/
+/archive/展示素材/旧站排版/

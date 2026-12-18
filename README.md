@@ -4,7 +4,7 @@
   <a href="https://everglowwwww.github.io/Pulse-Radar/showcase/">产品介绍</a> ·
   <a href="https://everglowwwww.github.io/Pulse-Radar/">在线模拟体验</a> ·
   <a href="https://everglowwwww.github.io/Pulse-Radar/showcase/#film">18 秒宣传片</a> ·
-  <a href="展示素材/图集/总览.jpg">六张作品图</a> ·
+  <a href="展示素材/01-作品图集/图集总览.jpg">六张作品图</a> ·
   <a href="https://everglowwwww.github.io/Pulse-Radar/showcase/media/walkthrough.mp4">42 秒实录</a>
 </p>
 
@@ -18,20 +18,20 @@ PulseRadar 是一款 A 股自选股自动盯盘工具。先设好价格、涨速
 
 在这次模拟中，我给招商银行设了 3.75 倍的量比提醒，接着画美术馆的檐口。14:36，量比升到 4.12 倍。看完提醒，我接着画完刚才那一笔。
 
-[![从画图到量比越线，再到收到提醒的模拟片段](展示素材/动图/项目预览.gif)](https://everglowwwww.github.io/Pulse-Radar/showcase/#film)
+[![从画图到量比越线，再到收到提醒的模拟片段](展示素材/02-宣传片/项目预览.gif)](https://everglowwwww.github.io/Pulse-Radar/showcase/#film)
 
-[观看有声宣传片](https://everglowwwww.github.io/Pulse-Radar/showcase/#film) · [高清 MP4](展示素材/视频/看一眼-18秒.mp4) · [浏览六张作品图](https://everglowwwww.github.io/Pulse-Radar/showcase/#explore)
+[观看有声宣传片](https://everglowwwww.github.io/Pulse-Radar/showcase/#film) · [高清 MP4](展示素材/02-宣传片/看一眼-18秒-高清.mp4) · [浏览六张作品图](https://everglowwwww.github.io/Pulse-Radar/showcase/#explore)
 
 <details>
 <summary>展开图集 · 点击图片查看 1920 × 1200 原图</summary>
 
 | 01　自动盯盘 | 02　设定提醒 |
 | --- | --- |
-| [![雷达](web/showcase/media/watch/1.webp)](展示素材/图集/1.png) | [![设定量比 3.75 倍](web/showcase/media/watch/2.webp)](展示素材/图集/2.png) |
+| [![雷达](web/showcase/media/watch/1.webp)](展示素材/01-作品图集/PNG/01-自动盯盘.png) | [![设定量比 3.75 倍](web/showcase/media/watch/2.webp)](展示素材/01-作品图集/PNG/02-设定提醒.png) |
 | 03　专心画图 | 04　量比越线 |
-| [![画出檐口](web/showcase/media/watch/3.webp)](展示素材/图集/3.png) | [![量比达到 4.12 倍](web/showcase/media/watch/4.webp)](展示素材/图集/4.png) |
+| [![画出檐口](web/showcase/media/watch/3.webp)](展示素材/01-作品图集/PNG/03-专心画图.png) | [![量比达到 4.12 倍](web/showcase/media/watch/4.webp)](展示素材/01-作品图集/PNG/04-量比越线.png) |
 | 05　收到提醒 | 06　继续工作 |
-| [![模拟提醒](web/showcase/media/watch/5.webp)](展示素材/图集/5.png) | [![完成美术馆模型](web/showcase/media/watch/6.webp)](展示素材/图集/6.png) |
+| [![模拟提醒](web/showcase/media/watch/5.webp)](展示素材/01-作品图集/PNG/05-收到提醒.png) | [![完成美术馆模型](web/showcase/media/watch/6.webp)](展示素材/01-作品图集/PNG/06-继续工作.png) |
 
 </details>
 
